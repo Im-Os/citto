@@ -6,11 +6,15 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { Aviso, Boton, Campo, Entrada, Logo } from "@/components/ui";
 import { mensajeError, supabase } from "@/lib/supabase";
+import { LIMITE_PANEL_MIN, MAX_DIAS_SESION, marcarActividad } from "@/lib/sesion";
 
 export function FormularioAcceso({ modo }: { modo: "entrar" | "registro" }) {
   const router = useRouter();
   const params = useSearchParams();
-  const destino = params.get("siguiente") || "/panel";
+  const siguiente = params.get("siguiente");
+  // Solo rutas internas: evita redirigir a otro sitio con un enlace manipulado.
+  const destino = siguiente && siguiente.startsWith("/") && !siguiente.startsWith("//") ? siguiente : "/panel";
+  const motivo = params.get("motivo");
   const [nombre, setNombre] = useState("");
   const [email, setEmail] = useState("");
   const [clave, setClave] = useState("");
@@ -35,10 +39,12 @@ export function FormularioAcceso({ modo }: { modo: "entrar" | "registro" }) {
           setAviso("Te enviamos un correo para confirmar tu cuenta. Ábrelo y sigue el enlace.");
           return;
         }
+        marcarActividad();
         router.replace("/alta");
       } else {
         const { error } = await sb.auth.signInWithPassword({ email: email.trim(), password: clave });
         if (error) throw error;
+        marcarActividad();
         router.replace(destino);
       }
     } catch (err) {
@@ -55,7 +61,7 @@ export function FormularioAcceso({ modo }: { modo: "entrar" | "registro" }) {
       return;
     }
     const { error } = await supabase().auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: `${window.location.origin}/entrar`,
+      redirectTo: `${window.location.origin}/nueva-contrasena`,
     });
     if (error) setError(mensajeError(error));
     else setAviso("Si el correo está registrado, te llegará un enlace para cambiar tu contraseña.");
@@ -74,6 +80,16 @@ export function FormularioAcceso({ modo }: { modo: "entrar" | "registro" }) {
             {registro ? "30 días gratis. Sin tarjeta." : "Entra para ver la agenda de tu taller."}
           </p>
 
+          {!registro && motivo === "inactividad" && (
+            <Aviso tono="alerta" className="mt-6">
+              Por seguridad cerramos tu sesión tras {LIMITE_PANEL_MIN / 60} horas sin actividad. Vuelve a entrar.
+            </Aviso>
+          )}
+          {!registro && motivo === "caducada" && (
+            <Aviso tono="alerta" className="mt-6">
+              Por seguridad, cada {MAX_DIAS_SESION} días te pedimos tu contraseña de nuevo.
+            </Aviso>
+          )}
           <form onSubmit={enviar} className="mt-8 space-y-4">
             {registro && (
               <Campo etiqueta="Tu nombre">
@@ -90,13 +106,13 @@ export function FormularioAcceso({ modo }: { modo: "entrar" | "registro" }) {
                 placeholder="tu@correo.com"
               />
             </Campo>
-            <Campo etiqueta="Contraseña" ayuda={registro ? "Mínimo 6 caracteres." : undefined}>
+            <Campo etiqueta="Contraseña" ayuda={registro ? "Mínimo 8 caracteres." : undefined}>
               <Entrada
                 type="password"
                 value={clave}
                 onChange={(e) => setClave(e.target.value)}
                 required
-                minLength={6}
+                minLength={registro ? 8 : 6}
                 autoComplete={registro ? "new-password" : "current-password"}
               />
             </Campo>

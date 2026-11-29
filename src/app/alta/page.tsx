@@ -8,6 +8,7 @@ import { Aviso, Boton, Campo, Cargando, Entrada, Interruptor, Logo, Numero, Sele
 import { EditorHorario, editorAHorario, horarioValido } from "@/components/editor-horario";
 import type { DiaHorario } from "@/components/editor-horario";
 import { mensajeError, supabase } from "@/lib/supabase";
+import { LIMITE_PANEL_MIN, useCierrePorInactividad } from "@/lib/sesion";
 
 const HORARIO_INICIAL: DiaHorario[] = [
   ...Array.from({ length: 5 }, () => ({ abierto: true, abre: "09:00", cierra: "18:00" })),
@@ -26,6 +27,7 @@ function aSlug(t: string) {
 }
 
 export default function Alta() {
+  useCierrePorInactividad(LIMITE_PANEL_MIN);
   const router = useRouter();
   const [listo, setListo] = useState(false);
   const [modo, setModo] = useState<"elegir" | "nuevo" | "codigo">("elegir");

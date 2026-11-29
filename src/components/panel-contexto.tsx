@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import type { User } from "@supabase/supabase-js";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import { LIMITE_PANEL_MIN, useCierrePorInactividad } from "@/lib/sesion";
 import type { MiTaller, Taller } from "@/lib/tipos";
 
 type Ctx = {
@@ -26,6 +27,7 @@ export function usePanel() {
 }
 
 export function ProveedorPanel({ children, cargando }: { children: ReactNode; cargando: ReactNode }) {
+  useCierrePorInactividad(LIMITE_PANEL_MIN);
   const router = useRouter();
   const [usuario, setUsuario] = useState<User | null>(null);
   const [talleres, setTalleres] = useState<MiTaller[] | null>(null);
