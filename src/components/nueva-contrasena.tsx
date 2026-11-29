@@ -11,10 +11,15 @@ import { marcarActividad } from "@/lib/sesion";
 
 /**
  * Pantalla a la que lleva el correo de "Olvidé mi contraseña".
- * Acepta los dos formatos de enlace de Supabase:
- *  - ?token_hash=…&type=recovery  → funciona aunque el correo se abra en otro dispositivo.
+ * Acepta los formatos de enlace de Supabase:
+ *  - #access_token=…&type=recovery → el que usa la app; funciona en cualquier dispositivo.
+ *  - ?token_hash=…&type=recovery  → para plantillas de correo propias (con SMTP propio).
  *  - ?code=…                      → solo en el mismo navegador donde se pidió el cambio.
  */
+// Se lee al cargar el módulo, antes de crear el cliente de Supabase: el cliente principal
+// (flujo PKCE) intenta procesar y limpia el #… de la dirección al iniciarse.
+const HASH_INICIAL = typeof window !== "undefined" ? window.location.hash.slice(1) : "";
+
 export function NuevaContrasena() {
   const router = useRouter();
   const params = useSearchParams();
@@ -25,12 +30,25 @@ export function NuevaContrasena() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    const hash = new URLSearchParams(HASH_INICIAL || window.location.hash.slice(1));
     const sb = supabase();
     let vivo = true;
     (async () => {
       const tokenHash = params.get("token_hash");
       const code = params.get("code");
-      if (tokenHash) {
+      // Formato de enlace directo (sirve en cualquier dispositivo): #access_token=…&refresh_token=…&type=recovery
+      const enlaceError = hash.get("error_description") || params.get("error_description");
+      if (enlaceError) return setEstado("invalido");
+      if (hash.get("access_token") && hash.get("refresh_token")) {
+        const { error } = await sb.auth.setSession({
+          access_token: hash.get("access_token")!,
+          refresh_token: hash.get("refresh_token")!,
+        });
+        // Quita los tokens de la barra de direcciones.
+        window.history.replaceState(null, "", window.location.pathname);
+        if (!vivo) return;
+        if (error) return setEstado("invalido");
+      } else if (tokenHash) {
         const { error } = await sb.auth.verifyOtp({ token_hash: tokenHash, type: "recovery" });
         if (!vivo) return;
         if (error) return setEstado("invalido");

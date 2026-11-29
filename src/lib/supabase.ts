@@ -1,6 +1,7 @@
 "use client";
 
 import { createBrowserClient } from "@supabase/ssr";
+import { createClient } from "@supabase/supabase-js";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 let client: SupabaseClient | null = null;
@@ -14,6 +15,16 @@ export function supabase(): SupabaseClient {
     client = createBrowserClient(url, key);
   }
   return client;
+}
+
+/**
+ * Cliente aparte, sin sesión guardada y con flujo "implicit", solo para pedir el correo de
+ * "Olvidé mi contraseña". Con PKCE el enlace solo serviría en el mismo navegador que lo pidió.
+ */
+export function clienteRecuperacion(): SupabaseClient {
+  return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
+    auth: { flowType: "implicit", persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
 }
 
 const MENSAJES: Record<string, string> = {
