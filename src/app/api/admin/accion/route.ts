@@ -1,6 +1,7 @@
 import { bitacora, codigoAlta, exigirAdmin } from "@/lib/servidor/admin";
 import { supabaseAdmin } from "@/lib/servidor/supabase-admin";
 import { sincronizarPreapproval } from "@/lib/servidor/mercadopago";
+import { LUGARES_FUNDADOR } from "@/lib/fundador";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +15,8 @@ type Cuerpo = {
     | "crear_taller"
     | "agregar_admin"
     | "quitar_admin"
-    | "sincronizar";
+    | "sincronizar"
+    | "enlace_contrasena";
   taller_id?: string;
   dias?: number;
   hasta?: string | null;
@@ -64,7 +66,7 @@ export async function POST(req: Request) {
       case "fundador": {
         if (c.valor) {
           const { count } = await db.from("suscripciones").select("taller_id", { count: "exact", head: true }).eq("fundador", true);
-          if ((count ?? 0) >= 15) return Response.json({ error: "Ya están ocupados los 15 lugares de fundador." }, { status: 400 });
+          if ((count ?? 0) >= LUGARES_FUNDADOR) return Response.json({ error: `Ya están ocupados los ${LUGARES_FUNDADOR} lugares de fundador.` }, { status: 400 });
         }
         await db.from("suscripciones").update({ fundador: !!c.valor }).eq("taller_id", c.taller_id);
         await bitacora(admin.id, c.valor ? "fundador_si" : "fundador_no", c.taller_id!);
@@ -108,6 +110,22 @@ export async function POST(req: Request) {
         await db.from("plataforma_admins").delete().eq("auth_user_id", c.user_id);
         await bitacora(admin.id, "quitar_admin", null, { user_id: c.user_id });
         return Response.json({ ok: true });
+      }
+      case "enlace_contrasena": {
+        // Enlace de un solo uso para poner contraseña nueva, sin depender del correo.
+        // No se envía nada: el admin lo comparte por WhatsApp. El enlace NO se guarda en la bitácora.
+        const email = (c.email ?? "").trim().toLowerCase();
+        const { data: uid } = await db.rpc("admin_buscar_usuario", { p_email: email });
+        if (!uid) return Response.json({ error: "No hay ninguna cuenta con ese correo." }, { status: 400 });
+        const origen = new URL(req.url).origin;
+        const { data, error } = await db.auth.admin.generateLink({
+          type: "recovery",
+          email,
+          options: { redirectTo: `${origen}/nueva-contrasena` },
+        });
+        if (error || !data?.properties?.action_link) throw error ?? new Error("No se pudo generar el enlace.");
+        await bitacora(admin.id, "enlace_contrasena", c.taller_id ?? null, { email });
+        return Response.json({ ok: true, enlace: data.properties.action_link });
       }
       case "sincronizar": {
         const { data: s } = await db.from("suscripciones").select("mp_preapproval_id,mp_preapproval_nuevo").eq("taller_id", c.taller_id).maybeSingle();

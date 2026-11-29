@@ -1,6 +1,7 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { supabaseAdmin } from "./supabase-admin";
+import { LUGARES_FUNDADOR } from "@/lib/fundador";
 
 const API = "https://api.mercadopago.com";
 const GRACIA_DIAS = 3; // días extra tras la fecha de cobro por si Mercado Pago reintenta
@@ -91,10 +92,10 @@ export async function sincronizarPreapproval(preapprovalId: string): Promise<Pre
     cambios.estado = "activa";
     cambios.plan_id = planId || actual?.mp_plan_pendiente || actual?.plan_id;
     cambios.mp_plan_pendiente = null;
-    // Precio fundador: los primeros 15 talleres en suscribirse conservan su precio.
+    // Precio fundador: los primeros LUGARES_FUNDADOR talleres en suscribirse conservan su precio.
     if (!actual?.fundador) {
       const { count } = await db.from("suscripciones").select("taller_id", { count: "exact", head: true }).eq("fundador", true);
-      if ((count ?? 0) < 15) cambios.fundador = true;
+      if ((count ?? 0) < LUGARES_FUNDADOR) cambios.fundador = true;
     }
     // Si aún tiene prueba, conserva lo que sea más largo.
     const nuevo = conGracia(p.next_payment_date);
