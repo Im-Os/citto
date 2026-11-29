@@ -26,6 +26,7 @@ import {
 import { Aviso, Boton, Campo, Cargando, Entrada, Insignia, Logo, Modal, ProveedorAvisos, Selector, Tarjeta, Vacio, cx, useAvisos } from "@/components/ui";
 import { LogoTaller } from "@/components/logo-taller";
 import { supabase } from "@/lib/supabase";
+import { LIMITE_ADMIN_MIN, useCierrePorInactividad } from "@/lib/sesion";
 
 type Taller = {
   id: string;
@@ -109,6 +110,7 @@ export default function AdminPagina() {
 }
 
 function Admin() {
+  useCierrePorInactividad(LIMITE_ADMIN_MIN);
   const avisar = useAvisos();
   const [datos, setDatos] = useState<Datos | null>(null);
   const [error, setError] = useState<"sin_sesion" | "sin_permiso" | "otro" | null>(null);
@@ -124,6 +126,7 @@ function Admin() {
       setError(null);
     } catch (e) {
       const codigo = (e as { codigo?: number }).codigo;
+      if (codigo === 401) await supabase().auth.signOut({ scope: "local" });
       setError(codigo === 401 ? "sin_sesion" : codigo === 403 ? "sin_permiso" : "otro");
     }
   }, []);

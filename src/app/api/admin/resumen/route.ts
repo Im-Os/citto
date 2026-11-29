@@ -17,6 +17,7 @@ type FilaTaller = {
 /** Todo lo que necesita el panel de administración en una sola llamada. */
 export async function GET(req: Request) {
   const admin = await exigirAdmin(req);
+  if (admin === "REAUTENTICAR") return Response.json({ error: "REAUTENTICAR" }, { status: 401 });
   if (!admin) return Response.json({ error: "SIN_PERMISO" }, { status: 403 });
 
   const db = supabaseAdmin();
