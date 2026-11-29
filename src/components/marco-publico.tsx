@@ -54,6 +54,10 @@ export function MarcoPublico({ taller, children }: { taller: TallerPublico; chil
         <Link href="/" className="font-medium text-zinc-500 hover:text-zinc-800">
           MYRAC Appointments
         </Link>
+        {" · "}
+        <Link href="/privacidad" className="hover:text-zinc-800">
+          Aviso de privacidad
+        </Link>
       </footer>
     </div>
   );

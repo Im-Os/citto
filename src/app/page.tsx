@@ -1,3 +1,4 @@
+import { MANUAL_URL } from "@/lib/legal";
 import Link from "next/link";
 import { CalendarCheck2, Car, Gauge, Link2, ShieldCheck, Smartphone, Warehouse } from "lucide-react";
 import { Logo } from "@/components/ui";
@@ -171,7 +172,11 @@ export default function Inicio() {
       <footer className="border-t border-zinc-100">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-6 text-sm text-zinc-500">
           <span>© {new Date().getFullYear()} MYRAC OS</span>
-          <span>Hecho en Morelia, Michoacán</span>
+          <span className="flex flex-wrap gap-4">
+            <a href={MANUAL_URL} target="_blank" className="hover:text-zinc-900">Manual de uso</a>
+            <Link href="/privacidad" className="hover:text-zinc-900">Aviso de privacidad</Link>
+            <span>Hecho en Morelia, Michoacán</span>
+          </span>
         </div>
       </footer>
     </div>
