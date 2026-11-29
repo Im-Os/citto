@@ -128,7 +128,7 @@ function Lateral({ alNavegar }: { alNavegar?: () => void }) {
                 className={cx("flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-white/10", t.taller_id === taller.id && "text-white")}
               >
                 {t.logo_url ? (
-                  <img src={t.logo_url} alt="" className="size-5 rounded bg-white object-contain p-0.5" />
+                  <LogoTaller nombre={t.nombre} logo={t.logo_url} className="size-5 rounded-md ring-0" />
                 ) : (
                   <span className="size-2 rounded-full" style={{ background: t.color_marca }} />
                 )}
