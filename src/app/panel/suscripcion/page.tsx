@@ -6,6 +6,7 @@ import { usePanel } from "@/components/panel-contexto";
 import { Aviso, Boton, Campo, Cargando, EncabezadoPagina, Entrada, Insignia, Modal, Tarjeta, Vacio, cx, useAvisos } from "@/components/ui";
 import { diaClave, fechaLarga } from "@/lib/fechas";
 import { supabase } from "@/lib/supabase";
+import { LUGARES_FUNDADOR } from "@/lib/fundador";
 
 type Suscripcion = {
   plan_id: string | null;
@@ -258,7 +259,7 @@ export default function SuscripcionPagina() {
 
       {!sus?.fundador && lugares !== null && lugares > 0 && (
         <Aviso tono="alerta" className="mt-4">
-          <span className="font-semibold">Precio fundador:</span> los primeros 15 talleres que se suscriban conservan su precio para siempre, aunque
+          <span className="font-semibold">Precio fundador:</span> los primeros {LUGARES_FUNDADOR} talleres que se suscriban conservan su precio para siempre, aunque
           suba después. Quedan {lugares} {lugares === 1 ? "lugar" : "lugares"}.
         </Aviso>
       )}

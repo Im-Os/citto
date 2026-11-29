@@ -1,6 +1,7 @@
 import { bitacora, codigoAlta, exigirAdmin } from "@/lib/servidor/admin";
 import { supabaseAdmin } from "@/lib/servidor/supabase-admin";
 import { sincronizarPreapproval } from "@/lib/servidor/mercadopago";
+import { LUGARES_FUNDADOR } from "@/lib/fundador";
 
 export const dynamic = "force-dynamic";
 
@@ -65,7 +66,7 @@ export async function POST(req: Request) {
       case "fundador": {
         if (c.valor) {
           const { count } = await db.from("suscripciones").select("taller_id", { count: "exact", head: true }).eq("fundador", true);
-          if ((count ?? 0) >= 15) return Response.json({ error: "Ya están ocupados los 15 lugares de fundador." }, { status: 400 });
+          if ((count ?? 0) >= LUGARES_FUNDADOR) return Response.json({ error: `Ya están ocupados los ${LUGARES_FUNDADOR} lugares de fundador.` }, { status: 400 });
         }
         await db.from("suscripciones").update({ fundador: !!c.valor }).eq("taller_id", c.taller_id);
         await bitacora(admin.id, c.valor ? "fundador_si" : "fundador_no", c.taller_id!);

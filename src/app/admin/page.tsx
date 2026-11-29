@@ -27,6 +27,7 @@ import { Aviso, Boton, Campo, Cargando, Entrada, Insignia, Logo, Modal, Proveedo
 import { LogoTaller } from "@/components/logo-taller";
 import { supabase } from "@/lib/supabase";
 import { LIMITE_ADMIN_MIN, useCierrePorInactividad } from "@/lib/sesion";
+import { LUGARES_FUNDADOR } from "@/lib/fundador";
 
 type Taller = {
   id: string;
@@ -207,7 +208,7 @@ function Admin() {
           <Metrica icono={<Sparkles className="size-4" />} titulo="En prueba" valor={m.en_prueba} />
           <Metrica icono={<BadgeCheck className="size-4" />} titulo="Cortesía" valor={m.cortesia} />
           <Metrica icono={<Pause className="size-4" />} titulo="Pausados" valor={m.pausados} />
-          <Metrica icono={<Star className="size-4" />} titulo="Fundadores" valor={`${m.fundadores}/15`} />
+          <Metrica icono={<Star className="size-4" />} titulo="Fundadores" valor={`${m.fundadores}/${LUGARES_FUNDADOR}`} />
         </div>
         <p className="mt-3 text-sm text-muted">
           {m.citas_30d.toLocaleString("es-MX")} citas en los últimos 30 días en toda la plataforma.
