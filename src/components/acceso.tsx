@@ -107,6 +107,15 @@ export function FormularioAcceso({ modo }: { modo: "entrar" | "registro" }) {
             </Boton>
           </form>
 
+          {registro && (
+            <p className="mt-3 text-xs leading-relaxed text-muted">
+              Al crear tu cuenta aceptas el{" "}
+              <Link href="/privacidad" target="_blank" className="font-medium text-zinc-700 underline underline-offset-2">
+                aviso de privacidad
+              </Link>
+              .
+            </p>
+          )}
           <div className="mt-6 space-y-2 text-sm text-muted">
             {registro ? (
               <p>

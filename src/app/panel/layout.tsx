@@ -18,12 +18,14 @@ import {
   Menu,
   X,
   ShieldCheck,
+  BookOpen,
 } from "lucide-react";
 import { ProveedorPanel, usePanel } from "@/components/panel-contexto";
 import { Cargando, Logo, ProveedorAvisos, cx } from "@/components/ui";
 import { LogoTaller } from "@/components/logo-taller";
 import { estiloMarca } from "@/lib/estados";
 import { supabase } from "@/lib/supabase";
+import { MANUAL_URL } from "@/lib/legal";
 
 const NAV = [
   { href: "/panel", etiqueta: "Agenda", icono: CalendarDays },
@@ -175,6 +177,14 @@ function Lateral({ alNavegar }: { alNavegar?: () => void }) {
         >
           <ExternalLink className="size-[18px]" />
           Mi página de citas
+        </a>
+        <a
+          href={MANUAL_URL}
+          target="_blank"
+          className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] font-medium text-zinc-400 hover:bg-white/5 hover:text-zinc-100"
+        >
+          <BookOpen className="size-[18px]" />
+          Manual de uso
         </a>
         <EnlaceAdmin />
       </nav>
