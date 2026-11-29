@@ -70,6 +70,7 @@ const ACCIONES: Record<string, string> = {
   crear_taller: "Creó un taller",
   agregar_admin: "Agregó un admin",
   quitar_admin: "Quitó un admin",
+  enlace_contrasena: "Generó enlace de contraseña",
 };
 
 async function llamar(ruta: string, metodo: "GET" | "POST", cuerpo?: object) {
@@ -400,10 +401,15 @@ function GestionTaller({ taller, lugares, onCerrar, onCambio }: { taller: Taller
   const [hasta, setHasta] = useState("");
   const [rol, setRol] = useState<"dueno" | "recepcion" | "mecanico">("dueno");
   const [codigo, setCodigo] = useState<string | null>(null);
+  const [correoClave, setCorreoClave] = useState("");
+  const [enlaceClave, setEnlaceClave] = useState<string | null>(null);
   const id = taller?.id;
+  const primerDueno = taller?.duenos?.split(",")[0]?.trim() ?? "";
   useEffect(() => {
     setCodigo(null);
-  }, [id]);
+    setEnlaceClave(null);
+    setCorreoClave(primerDueno);
+  }, [id, primerDueno]);
 
   if (!taller) return null;
   const t = taller;
@@ -414,6 +420,7 @@ function GestionTaller({ taller, lugares, onCerrar, onCambio }: { taller: Taller
     try {
       const r = await llamar("/api/admin/accion", "POST", { taller_id: t.id, ...cuerpo });
       if (r.codigo) setCodigo(r.codigo);
+      if (r.enlace) setEnlaceClave(r.enlace);
       avisar(exito);
       await onCambio();
     } catch (err) {
@@ -502,6 +509,55 @@ function GestionTaller({ taller, lugares, onCerrar, onCambio }: { taller: Taller
             </Boton>
           </div>
           {codigo && <CodigoGenerado codigo={codigo} />}
+        </section>
+
+        <section className="space-y-2">
+          <h3 className="flex items-center gap-2 text-sm font-semibold">
+            <KeyRound className="size-4" /> Contraseña olvidada
+          </h3>
+          <p className="text-xs text-muted">
+            Genera un enlace para que la persona ponga una contraseña nueva, sin depender del correo. Sirve una sola vez y
+            caduca en 1 hora. Mándalo solo a la persona dueña de esa cuenta.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Entrada type="email" value={correoClave} onChange={(ev) => setCorreoClave(ev.target.value)} placeholder="correo@de-la-cuenta.com" className="min-w-56 flex-1" />
+            <Boton
+              variante="secundario"
+              cargando={ocupado === "clave"}
+              disabled={!correoClave.includes("@")}
+              onClick={() => accion("clave", { accion: "enlace_contrasena", email: correoClave }, "Enlace generado")}
+            >
+              Generar enlace
+            </Boton>
+          </div>
+          {enlaceClave && (
+            <div className="space-y-2 rounded-xl bg-zinc-50 p-3 ring-1 ring-line">
+              <code className="block truncate text-xs text-muted">{enlaceClave}</code>
+              <div className="flex flex-wrap gap-2">
+                <Boton
+                  tam="sm"
+                  variante="secundario"
+                  icono={<Copy className="size-4" />}
+                  onClick={() => {
+                    navigator.clipboard.writeText(enlaceClave);
+                    avisar("Enlace copiado");
+                  }}
+                >
+                  Copiar
+                </Boton>
+                <a
+                  href={`https://wa.me/?text=${encodeURIComponent(
+                    `Hola, este es tu enlace para poner una contraseña nueva en MYRAC Appointments. Ábrelo desde tu celular; sirve una sola vez durante 1 hora:\n${enlaceClave}`,
+                  )}`}
+                  target="_blank"
+                  rel="noopener"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-700"
+                >
+                  Enviar por WhatsApp
+                </a>
+              </div>
+            </div>
+          )}
         </section>
 
         <section className="flex flex-wrap gap-2 border-t border-line pt-4">
