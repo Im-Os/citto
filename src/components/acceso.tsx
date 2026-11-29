@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { Aviso, Boton, Campo, Entrada, Logo } from "@/components/ui";
-import { mensajeError, supabase } from "@/lib/supabase";
+import { clienteRecuperacion, mensajeError, supabase } from "@/lib/supabase";
 import { LIMITE_PANEL_MIN, MAX_DIAS_SESION, marcarActividad } from "@/lib/sesion";
 
 export function FormularioAcceso({ modo }: { modo: "entrar" | "registro" }) {
@@ -60,7 +60,8 @@ export function FormularioAcceso({ modo }: { modo: "entrar" | "registro" }) {
       setError("Escribe tu correo y vuelve a intentarlo.");
       return;
     }
-    const { error } = await supabase().auth.resetPasswordForEmail(email.trim(), {
+    // Sin PKCE a propósito: así el enlace del correo funciona aunque se abra en otro celular o navegador.
+    const { error } = await clienteRecuperacion().auth.resetPasswordForEmail(email.trim(), {
       redirectTo: `${window.location.origin}/nueva-contrasena`,
     });
     if (error) setError(mensajeError(error));
