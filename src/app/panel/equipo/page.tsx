@@ -100,15 +100,15 @@ export default function Equipo() {
           {lista.map((m) => (
             <div key={m.auth_user_id} className="flex flex-wrap items-center gap-3 px-4 py-3.5">
               <span className="grid size-10 place-items-center rounded-full bg-zinc-100 text-sm font-semibold text-zinc-700">{m.nombre.slice(0, 1).toUpperCase()}</span>
-              <div className="min-w-0 flex-1">
-                <p className="truncate font-medium">
+              <div className="min-w-0 flex-1 basis-48">
+                <p className="break-words font-medium leading-snug">
                   {m.nombre} {m.auth_user_id === usuario.id && <span className="text-sm font-normal text-muted">(tú)</span>}
                 </p>
-                <p className="truncate text-sm text-muted">{m.email}</p>
+                <p className="break-all text-sm text-muted">{m.email}</p>
               </div>
               {esDueno && m.auth_user_id !== usuario.id ? (
                 <>
-                  <Selector value={m.rol} onChange={(e) => agregar(m.email, e.target.value as Rol, true)} className="h-9 w-36 text-sm">
+                  <Selector value={m.rol} onChange={(e) => agregar(m.email, e.target.value as Rol, true)} className="h-10 w-40 text-sm">
                     {(Object.keys(ROLES) as Rol[]).map((r) => (
                       <option key={r} value={r}>
                         {ROLES[r].etiqueta}

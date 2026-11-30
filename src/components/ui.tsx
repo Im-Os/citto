@@ -316,14 +316,18 @@ export function EncabezadoPagina({ titulo, descripcion, acciones }: { titulo: Re
 }
 
 export function Logo({ className, claro }: { className?: string; claro?: boolean }) {
+  // Marca "Agenda confirmada": calendario con la palomita roja. `claro` = versión para fondos oscuros.
+  const fondo = claro ? "#ffffff" : "#0a0a0b";
+  const trazo = claro ? "#0a0a0b" : "#ffffff";
   return (
     <span className={cx("inline-flex items-center gap-2 font-semibold tracking-tight", className)}>
-      <svg viewBox="0 0 64 64" className="size-7" aria-hidden>
-        <rect width="64" height="64" rx="14" fill={claro ? "#ffffff" : "#18181b"} />
-        <rect x="14" y="17" width="36" height="32" rx="6" fill="none" stroke={claro ? "#18181b" : "#fff"} strokeWidth="4" />
-        <path d="M14 27h36" stroke={claro ? "#18181b" : "#fff"} strokeWidth="4" />
-        <path d="M23 12v9M41 12v9" stroke={claro ? "#18181b" : "#fff"} strokeWidth="4" strokeLinecap="round" />
-        <circle cx="32" cy="38" r="5" fill="#e11d2e" />
+      <svg viewBox="0 0 512 512" className="size-7" aria-hidden>
+        <rect width="512" height="512" rx="116" fill={fondo} />
+        <rect x="112" y="146" width="288" height="250" rx="46" fill="none" stroke={trazo} strokeWidth="30" />
+        <path d="M112 222h288" stroke={trazo} strokeWidth="30" />
+        <rect x="170" y="104" width="32" height="84" rx="16" fill={trazo} />
+        <rect x="310" y="104" width="32" height="84" rx="16" fill={trazo} />
+        <path d="M190 306l46 44 88-90" fill="none" stroke="#e11d2e" strokeWidth="36" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
       <span className="text-[15px]">
         MYRAC <span className="font-normal opacity-60">Appointments</span>

@@ -231,10 +231,16 @@ function FilaServicio({ s, onActualizar, onEliminar }: { s: Servicio; onActualiz
   const [editando, setEditando] = useState(false);
   const [nombre, setNombre] = useState(s.nombre);
   return (
-    <li className={cx("flex flex-wrap items-center gap-3 px-4 py-2.5", !s.activo && "bg-zinc-50/50")}>
+    <li
+      className={cx(
+        // Celular: interruptor · nombre completo · borrar, y el tipo abajo del nombre. Computadora: todo en una línea.
+        "grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-4 py-3 sm:grid-cols-[auto_minmax(0,1fr)_auto_auto]",
+        !s.activo && "bg-zinc-50/50",
+      )}
+    >
       <Interruptor activo={s.activo} onCambio={(v) => onActualizar(s.id, { activo: v })} etiqueta={`Mostrar ${s.nombre}`} />
       {editando ? (
-        <div className="flex min-w-0 flex-1 items-center gap-1">
+        <div className="flex min-w-0 items-center gap-1">
           <Entrada value={nombre} onChange={(e) => setNombre(e.target.value)} className="h-9" autoFocus />
           <button
             onClick={() => {
@@ -248,22 +254,22 @@ function FilaServicio({ s, onActualizar, onEliminar }: { s: Servicio; onActualiz
           </button>
         </div>
       ) : (
-        <button onClick={() => setEditando(true)} className={cx("min-w-0 flex-1 truncate text-left text-[15px]", !s.activo && "text-zinc-400")}>
+        <button onClick={() => setEditando(true)} className={cx("min-w-0 break-words text-left text-[15px] leading-snug", !s.activo && "text-zinc-400")}>
           {s.nombre}
         </button>
       )}
-      <div className="flex rounded-lg bg-zinc-100 p-0.5 text-xs font-medium">
+      <div className="col-start-2 row-start-2 flex justify-self-start rounded-lg bg-zinc-100 p-0.5 text-xs font-medium sm:col-start-3 sm:row-start-1">
         {(Object.keys(TIPO_SERVICIO) as TipoServicio[]).map((t) => (
           <button
             key={t}
             onClick={() => onActualizar(s.id, { tipo: t })}
-            className={cx("rounded-md px-2 py-1", s.tipo === t ? "bg-white text-zinc-900 shadow-sm" : "text-zinc-500 hover:text-zinc-800")}
+            className={cx("whitespace-nowrap rounded-md px-2.5 py-1.5", s.tipo === t ? "bg-white text-zinc-900 shadow-sm" : "text-zinc-500 hover:text-zinc-800")}
           >
             {TIPO_SERVICIO[t].etiqueta}
           </button>
         ))}
       </div>
-      <button onClick={() => onEliminar(s)} className="grid size-8 place-items-center rounded-lg text-zinc-300 hover:bg-rose-50 hover:text-rose-600" aria-label="Eliminar servicio">
+      <button onClick={() => onEliminar(s)} className="col-start-3 row-start-1 grid size-9 place-items-center rounded-lg sm:col-start-4 text-zinc-300 hover:bg-rose-50 hover:text-rose-600" aria-label="Eliminar servicio">
         <Trash2 className="size-4" />
       </button>
     </li>
