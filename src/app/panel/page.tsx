@@ -143,7 +143,7 @@ export default function Agenda() {
             </button>
           </div>
           <div className="flex flex-wrap items-center gap-2 p-4">
-            <code className="min-w-0 flex-1 truncate rounded-lg bg-zinc-100 px-3 py-2 text-sm">{enlace}</code>
+            <code className="min-w-0 flex-1 break-all rounded-lg bg-zinc-100 px-3 py-2 text-sm">{enlace}</code>
             <Boton
               variante="secundario"
               tam="sm"
@@ -241,7 +241,7 @@ export default function Agenda() {
             {pendientes.slice(0, 5).map((c) => (
               <li key={c.id} className="flex items-center gap-3 px-4 py-3">
                 <button onClick={() => setAbierta(c)} className="min-w-0 flex-1 text-left">
-                  <p className="truncate text-[15px] font-medium">
+                  <p className="break-words text-[15px] font-medium leading-snug">
                     {nombreVehiculo(c.vehiculo)} · <span className="font-normal text-muted">{c.servicio?.nombre}</span>
                   </p>
                   <p className="text-sm text-muted">

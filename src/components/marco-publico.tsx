@@ -16,7 +16,7 @@ export function MarcoPublico({ taller, children }: { taller: TallerPublico; chil
           <div className="flex items-center gap-3">
             <LogoTaller nombre={taller.nombre} logo={taller.logo_url} className="size-14 rounded-2xl text-xl shadow-lg" />
             <div className="min-w-0">
-              <h1 className="truncate text-xl font-semibold tracking-tight sm:text-2xl">{taller.nombre}</h1>
+              <h1 className="break-words text-xl font-semibold leading-tight tracking-tight sm:text-2xl">{taller.nombre}</h1>
               <p className="text-sm text-white/70">Agenda tu cita en línea</p>
             </div>
           </div>

@@ -41,11 +41,11 @@ export function TarjetaCita({ cita, onAbrir, compacta }: { cita: CitaAgenda; onA
             </Insignia>
           )}
         </span>
-        <span className={cx("mt-0.5 block truncate font-medium text-zinc-900", compacta ? "text-[13px]" : "text-[15px]", apagada && "line-through")}>
+        <span className={cx("mt-0.5 block break-words font-medium leading-snug text-zinc-900", compacta ? "text-[13px]" : "text-[15px]", apagada && "line-through")}>
           {nombreVehiculo(cita.vehiculo)}
           {cita.vehiculo?.placas && !compacta && <span className="ml-2 font-mono text-xs font-normal text-muted">{cita.vehiculo.placas}</span>}
         </span>
-        <span className={cx("block truncate text-muted", compacta ? "text-xs" : "text-sm")}>
+        <span className={cx("block break-words leading-snug text-muted", compacta ? "text-xs" : "text-sm")}>
           {cita.servicio?.nombre}
           {!compacta && cita.cliente && ` · ${cita.cliente.nombre}`}
         </span>

@@ -69,3 +69,13 @@ input[type="time"]::-webkit-calendar-picker-indicator {
 .aparecer {
   animation: aparecer 0.18s ease-out both;
 }
+
+/* iPhone hace zoom automático al tocar un campo con letra menor a 16 px (y el zoom se queda
+   al cambiar de pantalla). En celular, todos los campos usan 16 px. No se bloquea el zoom manual. */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
