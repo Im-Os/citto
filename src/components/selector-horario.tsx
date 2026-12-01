@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CalendarX2 } from "lucide-react";
+import { CalendarX2, ChevronLeft, ChevronRight } from "lucide-react";
 import { Cargando, cx } from "@/components/ui";
 import { diaClave, fechaLarga, mayus, hora, hora24, hoyClave, nombreDia, numeroDia, relativoDia, sumarDias } from "@/lib/fechas";
 import { supabase } from "@/lib/supabase";
@@ -28,6 +28,7 @@ export function SelectorHorario({
   const [slots, setSlots] = useState<Slot[] | null>(null);
   const [dia, setDia] = useState<string | null>(null);
   const tira = useRef<HTMLDivElement>(null);
+  const [bordes, setBordes] = useState({ izq: false, der: false });
   const hoy = hoyClave(tz);
 
   useEffect(() => {
@@ -52,6 +53,28 @@ export function SelectorHorario({
     return m;
   }, [slots, tz]);
 
+  // Flechas para desplazar la tira en computadora (en celular se desliza con el dedo).
+  function revisarBordes() {
+    const el = tira.current;
+    if (!el) return;
+    setBordes({ izq: el.scrollLeft > 4, der: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 });
+  }
+  function desplazar(dir: 1 | -1) {
+    const el = tira.current;
+    if (el) el.scrollBy({ left: dir * Math.max(200, el.clientWidth * 0.8), behavior: "smooth" });
+  }
+
+  useEffect(() => {
+    const el = tira.current;
+    if (!el) return;
+    // Lleva el día elegido a la vista y actualiza las flechas.
+    el.querySelector<HTMLElement>("[data-sel='1']")?.scrollIntoView({ block: "nearest", inline: "center" });
+    revisarBordes();
+    const ro = new ResizeObserver(revisarBordes);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [slots, dia]);
+
   if (slots === null) return <Cargando texto="Buscando horarios con espacio…" />;
   if (slots.length === 0)
     return (
@@ -71,13 +94,15 @@ export function SelectorHorario({
 
   return (
     <div>
-      <div ref={tira} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2 scrollbar-none sm:-mx-5 sm:px-5">
+      <div className="relative">
+      <div ref={tira} onScroll={revisarBordes} className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1.5 scrollbar-none sm:-mx-5 sm:px-5">
         {dias.map((d) => {
           const n = porDia.get(d)?.length ?? 0;
           const sel = d === dia;
           return (
             <button
               key={d}
+              data-sel={sel ? "1" : undefined}
               disabled={n === 0}
               onClick={() => setDia(d)}
               className={cx(
@@ -91,6 +116,23 @@ export function SelectorHorario({
             </button>
           );
         })}
+      </div>
+      {[
+        { dir: -1 as const, ver: bordes.izq, lado: "left-0 -ml-2 sm:-ml-3", Icono: ChevronLeft, txt: "Días anteriores" },
+        { dir: 1 as const, ver: bordes.der, lado: "right-0 -mr-2 sm:-mr-3", Icono: ChevronRight, txt: "Días siguientes" },
+      ].map((f) =>
+        f.ver ? (
+          <button
+            key={f.dir}
+            type="button"
+            onClick={() => desplazar(f.dir)}
+            aria-label={f.txt}
+            className={cx("absolute top-1/2 hidden size-9 -translate-y-1/2 place-items-center rounded-full bg-white shadow-md ring-1 ring-line hover:ring-zinc-400 [@media(pointer:fine)]:grid", f.lado)}
+          >
+            <f.Icono className="size-5" />
+          </button>
+        ) : null,
+      )}
       </div>
 
       {dia && (

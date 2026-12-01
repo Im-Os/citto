@@ -67,6 +67,8 @@ export type CitaAgenda = {
   estado: EstadoCita;
   origen: "web" | "taller";
   notas: string | null;
+  testigos: string[] | null;
+  audio_path: string | null;
   creado_en: string;
   token_cliente: string;
   cliente: { id: string; nombre: string; telefono: string; email: string | null } | null;

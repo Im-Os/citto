@@ -80,3 +80,8 @@ input[type="time"]::-webkit-calendar-picker-indicator {
     font-size: 16px !important;
   }
 }
+
+/* Testigo del tablero parpadeando */
+@keyframes parpadeo {
+  to { opacity: 0.15; }
+}

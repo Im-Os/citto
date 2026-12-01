@@ -9,9 +9,10 @@ import { ESTADO_CITA } from "@/lib/estados";
 import { diaClave, enlaceWhatsApp, fechaLarga, hora, hoyClave, sumarDias, telefonoBonito } from "@/lib/fechas";
 import { mensajeError, supabase } from "@/lib/supabase";
 import type { CitaAgenda } from "@/lib/tipos";
+import { ResumenTestigos } from "@/components/testigos";
 
 export const SELECT_CITA =
-  "id,inicio,estado,origen,notas,creado_en,token_cliente,cliente:clientes(id,nombre,telefono,email),vehiculo:vehiculos(id,marca,modelo,anio,placas),servicio:servicios(id,nombre,tipo)";
+  "id,inicio,estado,origen,notas,testigos,audio_path,creado_en,token_cliente,cliente:clientes(id,nombre,telefono,email),vehiculo:vehiculos(id,marca,modelo,anio,placas),servicio:servicios(id,nombre,tipo)";
 
 export function nombreVehiculo(v: CitaAgenda["vehiculo"]) {
   if (!v) return "Vehículo";
@@ -162,6 +163,13 @@ export function DetalleCita({ cita, onCerrar, onCambio }: { cita: CitaAgenda | n
           <div className="rounded-2xl bg-zinc-50 p-4">
             <p className="text-xs font-medium uppercase tracking-wide text-muted">Servicio</p>
             <p className="mt-0.5 font-medium">{cita.servicio?.nombre}</p>
+            {!!cita.testigos?.length && (
+              <>
+                <p className="mb-1.5 mt-3 text-xs font-medium uppercase tracking-wide text-muted">Testigos encendidos</p>
+                <ResumenTestigos claves={cita.testigos} />
+              </>
+            )}
+            {cita.audio_path && <AudioCita ruta={cita.audio_path} />}
             {cita.notas && (
               <>
                 <p className="mt-3 text-xs font-medium uppercase tracking-wide text-muted">Notas del cliente</p>
@@ -344,5 +352,23 @@ export function ModalRecibir({ abierto, citaId, onCerrar, onListo }: { abierto: 
         {error && <Aviso tono="error">{error}</Aviso>}
       </div>
     </Modal>
+  );
+}
+
+/** Reproduce el audio del ruido (bucket privado: se pide un enlace firmado de 1 h). */
+function AudioCita({ ruta }: { ruta: string }) {
+  const [url, setUrl] = useState<string | null>(null);
+  const [falla, setFalla] = useState(false);
+  useEffect(() => {
+    supabase()
+      .storage.from("audios")
+      .createSignedUrl(ruta, 3600)
+      .then(({ data }) => (data?.signedUrl ? setUrl(data.signedUrl) : setFalla(true)));
+  }, [ruta]);
+  return (
+    <>
+      <p className="mb-1.5 mt-3 text-xs font-medium uppercase tracking-wide text-muted">Ruido grabado</p>
+      {url ? <audio src={url} controls preload="metadata" className="w-full" /> : <p className="text-sm text-muted">{falla ? "No se pudo cargar el audio." : "Cargando audio…"}</p>}
+    </>
   );
 }

@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import type { ButtonHTMLAttributes, HTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
+import { createPortal } from "react-dom";
 import { CheckCircle2, Loader2, X, AlertTriangle } from "lucide-react";
 
 export function cx(...c: (string | false | null | undefined)[]) {
@@ -247,8 +248,9 @@ export function Modal({
       document.body.style.overflow = "";
     };
   }, [abierto, onCerrar]);
-  if (!abierto) return null;
-  return (
+  if (!abierto || typeof document === "undefined") return null;
+  // Portal al <body>: así ningún contenedor (p. ej. un encabezado con desenfoque) recorta la ventana.
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
       <div className="absolute inset-0 bg-zinc-950/40 backdrop-blur-[2px]" onClick={onCerrar} />
       <div className={cx("aparecer relative flex max-h-[92dvh] w-full flex-col rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl", ancho)}>
@@ -261,7 +263,8 @@ export function Modal({
         <div className="overflow-y-auto px-5 py-4">{children}</div>
         {pie && <div className="flex flex-wrap justify-end gap-2 border-t border-line px-5 py-3.5">{pie}</div>}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
