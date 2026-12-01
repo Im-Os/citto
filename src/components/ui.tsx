@@ -329,7 +329,7 @@ export function Logo({ className, claro }: { className?: string; claro?: boolean
         <rect x="310" y="104" width="32" height="84" rx="16" fill={trazo} />
         <path d="M190 306l46 44 88-90" fill="none" stroke="#e11d2e" strokeWidth="36" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
-      <span className="text-[15px]">
+      <span className="whitespace-nowrap text-[15px]">
         MYRAC <span className="font-normal opacity-60">Appointments</span>
       </span>
     </span>
