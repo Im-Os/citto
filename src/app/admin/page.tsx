@@ -10,6 +10,7 @@ import {
   Copy,
   CreditCard,
   ExternalLink,
+  ImageUp,
   KeyRound,
   Pause,
   Plus,
@@ -26,6 +27,7 @@ import {
 import { Aviso, Boton, Campo, Cargando, Entrada, Insignia, Logo, Modal, ProveedorAvisos, Selector, Tarjeta, Vacio, cx, useAvisos } from "@/components/ui";
 import { LogoTaller } from "@/components/logo-taller";
 import { supabase } from "@/lib/supabase";
+import { prepararImagen } from "@/lib/logo";
 import { LIMITE_ADMIN_MIN, useCierrePorInactividad } from "@/lib/sesion";
 import { LUGARES_FUNDADOR } from "@/lib/fundador";
 
@@ -72,6 +74,7 @@ const ACCIONES: Record<string, string> = {
   agregar_admin: "Agregó un admin",
   quitar_admin: "Quitó un admin",
   enlace_contrasena: "Generó enlace de contraseña",
+  logo: "Actualizó el logo",
 };
 
 async function llamar(ruta: string, metodo: "GET" | "POST", cuerpo?: object) {
@@ -416,6 +419,26 @@ function GestionTaller({ taller, lugares, onCerrar, onCambio }: { taller: Taller
   const t = taller;
   const e = estadoTaller(t);
 
+  async function enviarLogo(archivo: Blob) {
+    setOcupado("logo");
+    try {
+      const listo = await prepararImagen(new File([archivo], "logo", { type: archivo.type || "image/png" }));
+      const imagen = await new Promise<string>((res, rej) => {
+        const lector = new FileReader();
+        lector.onload = () => res(String(lector.result));
+        lector.onerror = () => rej(new Error("No se pudo leer la imagen."));
+        lector.readAsDataURL(listo);
+      });
+      await llamar("/api/admin/accion", "POST", { taller_id: t.id, accion: "logo", imagen });
+      avisar("Logo actualizado");
+      await onCambio();
+    } catch (err) {
+      avisar(err instanceof Error ? err.message : "Error", "error");
+    } finally {
+      setOcupado(null);
+    }
+  }
+
   async function accion(nombre: string, cuerpo: object, exito: string) {
     setOcupado(nombre);
     try {
@@ -462,6 +485,46 @@ function GestionTaller({ taller, lugares, onCerrar, onCambio }: { taller: Taller
             {fecha(t.ultima_cita)}
           </p>
         </div>
+
+        <section className="space-y-2">
+          <h3 className="flex items-center gap-2 text-sm font-semibold">
+            <ImageUp className="size-4" /> Logo
+          </h3>
+          <div className="flex flex-wrap items-center gap-3">
+            <LogoTaller nombre={t.nombre} logo={t.logo_url} className="size-14 rounded-2xl text-xl" />
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm font-medium ring-1 ring-line hover:bg-zinc-50">
+              <ImageUp className="size-4" /> Subir logo
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                className="sr-only"
+                onChange={(ev) => {
+                  const f = ev.target.files?.[0];
+                  ev.target.value = "";
+                  if (f) enviarLogo(f);
+                }}
+              />
+            </label>
+            {t.logo_url && (
+              <Boton
+                variante="secundario"
+                tam="sm"
+                cargando={ocupado === "logo"}
+                onClick={async () => {
+                  try {
+                    const blob = await fetch(t.logo_url!, { cache: "no-store" }).then((r) => r.blob());
+                    await enviarLogo(blob);
+                  } catch {
+                    avisar("No se pudo leer el logo actual.", "error");
+                  }
+                }}
+              >
+                Reajustar logo actual
+              </Boton>
+            )}
+          </div>
+          <p className="text-xs text-muted">Se recorta el espacio vacío y el logo llena la figura sobre su propio color de fondo.</p>
+        </section>
 
         <section className="space-y-2">
           <h3 className="flex items-center gap-2 text-sm font-semibold">

@@ -16,6 +16,9 @@ import {
   hora,
   hoyClave,
   inicioSemana,
+  inicioMes,
+  sumarMeses,
+  diasCuadriculaMes,
   mesAnio,
   nombreDia,
   numeroDia,
@@ -26,7 +29,7 @@ import {
 import { mensajeError, supabase } from "@/lib/supabase";
 import type { CitaAgenda } from "@/lib/tipos";
 
-type Vista = "dia" | "semana";
+type Vista = "dia" | "semana" | "mes";
 
 export default function Agenda() {
   const { taller, esDueno } = usePanel();
@@ -65,6 +68,10 @@ export default function Agenda() {
   }, [esDueno, taller.id]);
 
   const rango = useMemo(() => {
+    if (vista === "mes") {
+      const dias = diasCuadriculaMes(dia);
+      return { desde: dias[0], hasta: sumarDias(dias[dias.length - 1], 1) };
+    }
     const desde = vista === "dia" ? dia : inicioSemana(dia);
     const hasta = sumarDias(desde, vista === "dia" ? 1 : 7);
     return { desde, hasta };
@@ -125,9 +132,12 @@ export default function Agenda() {
 
   const hoy = hoyClave(tz);
   const visibles = (citas ?? []).filter((c) => verCanceladas || (c.estado !== "cancelada" && c.estado !== "no_asistio"));
-  const activasDia = (citas ?? []).filter((c) => c.estado !== "cancelada" && c.estado !== "no_asistio");
+  const activasDia = (citas ?? []).filter(
+    (c) => c.estado !== "cancelada" && c.estado !== "no_asistio" && (vista !== "mes" || diaClave(c.inicio, tz).startsWith(dia.slice(0, 7))),
+  );
   const enlace = typeof window !== "undefined" ? `${window.location.origin}/${taller.slug}` : `/${taller.slug}`;
 
+  const diasSemana = Array.from({ length: 7 }, (_, i) => sumarDias(inicioSemana(dia), i));
   return (
     <div>
       {bienvenida && (
@@ -177,40 +187,42 @@ export default function Agenda() {
 
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm font-medium text-muted">{mayus(mesAnio(dia))}</p>
+          <p className="text-sm font-medium text-muted">{vista === "mes" ? "Calendario del mes" : mayus(mesAnio(dia))}</p>
           <h1 className="text-2xl font-semibold tracking-tight sm:text-[28px]">
             {vista === "dia" ? (
               <>
                 {relativoDia(dia, tz) && <span className="text-brand">{relativoDia(dia, tz)} · </span>}
                 <span>{relativoDia(dia, tz) ? fechaLarga(dia) : mayus(fechaLarga(dia))}</span>
               </>
-            ) : (
+            ) : vista === "semana" ? (
               <span>
                 Semana del {numeroDia(inicioSemana(dia))} al {fechaCorta(sumarDias(inicioSemana(dia), 6))}
               </span>
+            ) : (
+              <span>{mayus(mesAnio(dia))}</span>
             )}
           </h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex rounded-xl bg-white p-1 ring-1 ring-line">
-            {(["dia", "semana"] as Vista[]).map((v) => (
+            {(["dia", "semana", "mes"] as Vista[]).map((v) => (
               <button
                 key={v}
                 onClick={() => setVista(v)}
                 className={cx("rounded-lg px-3 py-1.5 text-sm font-medium", vista === v ? "bg-zinc-900 text-white" : "text-zinc-600 hover:text-zinc-900")}
               >
-                {v === "dia" ? "Día" : "Semana"}
+                {v === "dia" ? "Día" : v === "semana" ? "Semana" : "Mes"}
               </button>
             ))}
           </div>
           <div className="flex items-center rounded-xl bg-white ring-1 ring-line">
-            <button onClick={() => setDia(sumarDias(dia, vista === "dia" ? -1 : -7))} className="grid size-10 place-items-center text-zinc-600 hover:text-zinc-900" aria-label="Anterior">
+            <button onClick={() => setDia(vista === "mes" ? sumarMeses(inicioMes(dia), -1) : sumarDias(dia, vista === "dia" ? -1 : -7))} className="grid size-10 place-items-center text-zinc-600 hover:text-zinc-900" aria-label="Anterior">
               <ChevronLeft className="size-5" />
             </button>
             <button onClick={() => setDia(hoy)} className="px-2 text-sm font-medium text-zinc-700 hover:text-zinc-950">
               Hoy
             </button>
-            <button onClick={() => setDia(sumarDias(dia, vista === "dia" ? 1 : 7))} className="grid size-10 place-items-center text-zinc-600 hover:text-zinc-900" aria-label="Siguiente">
+            <button onClick={() => setDia(vista === "mes" ? sumarMeses(inicioMes(dia), 1) : sumarDias(dia, vista === "dia" ? 1 : 7))} className="grid size-10 place-items-center text-zinc-600 hover:text-zinc-900" aria-label="Siguiente">
               <ChevronRight className="size-5" />
             </button>
           </div>
@@ -222,7 +234,7 @@ export default function Agenda() {
 
       {/* Indicadores */}
       <div className="mb-6 grid grid-cols-3 gap-3">
-        <Indicador icono={<CalendarCheck2 className="size-4" />} titulo={vista === "dia" ? "Citas del día" : "Citas de la semana"} valor={citas ? activasDia.length : "–"} />
+        <Indicador icono={<CalendarCheck2 className="size-4" />} titulo={vista === "dia" ? "Citas del día" : vista === "semana" ? "Citas de la semana" : "Citas del mes"} valor={citas ? activasDia.length : "–"} />
         <Indicador icono={<Clock className="size-4" />} titulo="Por confirmar" valor={pendientes.length} resaltar={pendientes.length > 0} />
         <Indicador
           icono={<Warehouse className="size-4" />}
@@ -278,13 +290,52 @@ export default function Agenda() {
             <ListaPorHora citas={visibles} tz={tz} onAbrir={setAbierta} />
           )}
         </Tarjeta>
+      ) : vista === "mes" ? (
+        <VistaMes
+          dia={dia}
+          hoy={hoy}
+          tz={tz}
+          citas={visibles}
+          onElegirDia={(d) => {
+            setDia(d);
+            setVista("dia");
+          }}
+        />
       ) : (
-        <div className="-mx-4 overflow-x-auto px-4 pb-2 scrollbar-none sm:mx-0 sm:px-0">
-          <div className="grid min-w-[840px] grid-cols-7 gap-2">
-            {Array.from({ length: 7 }, (_, i) => sumarDias(inicioSemana(dia), i)).map((d) => {
+        <>
+          {/* Celular y tablet: un día por renglón, con sus citas completas. */}
+          <div className="space-y-2 xl:hidden">
+            {diasSemana.map((d) => {
               const delDia = visibles.filter((c) => diaClave(c.inicio, tz) === d);
               return (
-                <div key={d} className={cx("flex min-h-64 flex-col rounded-2xl bg-white p-2 ring-1", d === hoy ? "ring-brand" : "ring-line")}>
+                <div key={d} className={cx("flex gap-3 rounded-2xl bg-white p-3 ring-1", d === hoy ? "ring-2 ring-brand" : "ring-line")}>
+                  <button
+                    onClick={() => {
+                      setDia(d);
+                      setVista("dia");
+                    }}
+                    className="flex w-14 shrink-0 flex-col items-center rounded-xl py-1.5 hover:bg-zinc-50"
+                    aria-label={`Ver el ${nombreDia(d)} ${numeroDia(d)}`}
+                  >
+                    <span className="text-xs font-medium uppercase text-muted">{nombreDia(d)}</span>
+                    <span className={cx("text-2xl font-semibold tabular-nums", d === hoy && "text-brand")}>{numeroDia(d)}</span>
+                  </button>
+                  <div className="min-w-0 flex-1 space-y-1.5 self-center">
+                    {delDia.map((c) => (
+                      <TarjetaCita key={c.id} cita={c} onAbrir={() => setAbierta(c)} />
+                    ))}
+                    {delDia.length === 0 && <p className="text-sm text-zinc-400">Sin citas</p>}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          {/* Computadora: las 7 columnas. */}
+          <div className="hidden grid-cols-7 gap-2 xl:grid">
+            {diasSemana.map((d) => {
+              const delDia = visibles.filter((c) => diaClave(c.inicio, tz) === d);
+              return (
+                <div key={d} className={cx("flex min-h-64 min-w-0 flex-col rounded-2xl bg-white p-2 ring-1", d === hoy ? "ring-brand" : "ring-line")}>
                   <button
                     onClick={() => {
                       setDia(d);
@@ -305,7 +356,7 @@ export default function Agenda() {
               );
             })}
           </div>
-        </div>
+        </>
       )}
 
       {citas && citas.some((c) => c.estado === "cancelada" || c.estado === "no_asistio") && (
@@ -353,4 +404,110 @@ function Indicador({ icono, titulo, valor, resaltar, href }: { icono: ReactNode;
     </Tarjeta>
   );
   return href ? <Link href={href}>{cuerpo}</Link> : cuerpo;
+}
+
+/** Calendario del mes: en celular, número del día y cuántas citas tiene; en pantallas grandes, las primeras citas. */
+function VistaMes({
+  dia,
+  hoy,
+  tz,
+  citas,
+  onElegirDia,
+}: {
+  dia: string;
+  hoy: string;
+  tz: string;
+  citas: CitaAgenda[];
+  onElegirDia: (d: string) => void;
+}) {
+  const dias = diasCuadriculaMes(dia);
+  const mes = dia.slice(0, 7);
+  const porDia = new Map<string, CitaAgenda[]>();
+  for (const c of citas) {
+    const d = diaClave(c.inicio, tz);
+    porDia.set(d, [...(porDia.get(d) ?? []), c]);
+  }
+  const encabezados = dias.slice(0, 7).map((d) => nombreDia(d));
+  return (
+    <div className="overflow-hidden rounded-2xl bg-white ring-1 ring-line">
+      <div className="grid grid-cols-7 border-b border-line bg-zinc-50">
+        {encabezados.map((n) => (
+          <div key={n} className="py-2 text-center text-[11px] font-semibold uppercase tracking-wide text-muted sm:text-xs">
+            {n}
+          </div>
+        ))}
+      </div>
+      <div className="grid grid-cols-7">
+        {dias.map((d, i) => {
+          const delDia = porDia.get(d) ?? [];
+          const activas = delDia.filter((c) => c.estado !== "cancelada" && c.estado !== "no_asistio");
+          const porConfirmar = activas.filter((c) => c.estado === "pendiente").length;
+          const fuera = !d.startsWith(mes);
+          return (
+            <button
+              key={d}
+              onClick={() => onElegirDia(d)}
+              className={cx(
+                "flex min-h-16 min-w-0 flex-col items-stretch gap-1 border-line p-1 text-left hover:bg-zinc-50 sm:min-h-24 sm:p-1.5 lg:min-h-32",
+                i % 7 !== 6 && "border-r",
+                i < dias.length - 7 && "border-b",
+                fuera && "bg-zinc-50/60",
+              )}
+              aria-label={`${nombreDia(d, "long")} ${numeroDia(d)}: ${activas.length} ${activas.length === 1 ? "cita" : "citas"}`}
+            >
+              <span
+                className={cx(
+                  "grid size-7 place-items-center self-center rounded-full text-sm font-semibold tabular-nums sm:self-start",
+                  d === hoy ? "bg-brand text-brand-ink" : fuera ? "text-zinc-300" : "text-zinc-800",
+                )}
+              >
+                {numeroDia(d)}
+              </span>
+              {/* Celular: solo el conteo, grande y legible. */}
+              {activas.length > 0 && (
+                <span
+                  className={cx(
+                    "mx-auto rounded-full px-1.5 py-0.5 text-[11px] font-semibold leading-none sm:hidden",
+                    porConfirmar ? "bg-amber-100 text-amber-800" : "bg-zinc-900 text-white",
+                  )}
+                >
+                  {activas.length}
+                </span>
+              )}
+              {/* Tablet y computadora: las primeras citas con hora. */}
+              <span className="hidden min-w-0 space-y-1 sm:block">
+                {activas.slice(0, 3).map((c) => (
+                  <span
+                    key={c.id}
+                    className={cx(
+                      "block break-words rounded-md px-1.5 py-1 text-[11px] font-medium leading-tight lg:text-xs",
+                      c.estado === "pendiente" ? "bg-amber-50 text-amber-900" : c.estado === "recibida" ? "bg-emerald-50 text-emerald-900" : "bg-sky-50 text-sky-900",
+                    )}
+                  >
+                    {hora(c.inicio, tz)} · {nombreVehiculo(c.vehiculo)}
+                  </span>
+                ))}
+                {activas.length > 3 && <span className="block px-1.5 text-[11px] font-medium text-muted">+{activas.length - 3} más</span>}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      <p className="border-t border-line px-3 py-2 text-xs text-muted sm:hidden">
+        El número indica cuántas citas hay; en amarillo si alguna falta por confirmar. Toca un día para ver sus citas.
+      </p>
+      <div className="hidden flex-wrap gap-x-4 gap-y-1 border-t border-line px-3 py-2 text-xs text-muted sm:flex">
+        <span className="flex items-center gap-1.5">
+          <span className="size-2.5 rounded-full bg-amber-300" /> Por confirmar
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="size-2.5 rounded-full bg-sky-300" /> Confirmada
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="size-2.5 rounded-full bg-emerald-300" /> Recibida
+        </span>
+        <span>Toca un día para ver sus citas.</span>
+      </div>
+    </div>
+  );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Copy, UserPlus, X } from "lucide-react";
+import { Copy, KeyRound, MessageCircle, UserPlus, X } from "lucide-react";
 import { usePanel } from "@/components/panel-contexto";
 import { Aviso, Boton, Campo, Cargando, EncabezadoPagina, Entrada, Selector, Tarjeta, useAvisos } from "@/components/ui";
 import { ROLES } from "@/lib/estados";
@@ -57,11 +57,13 @@ export default function Equipo() {
     <div className="max-w-3xl">
       <EncabezadoPagina titulo="Equipo" descripcion="Quién puede ver la agenda y operar el taller." />
 
+      {esDueno && <InvitarConCodigo tallerId={taller.id} tallerNombre={taller.nombre} />}
+
       {esDueno && (
         <Tarjeta className="mb-6 space-y-4 p-5">
-          <h2 className="font-semibold">Agregar a alguien</h2>
+          <h2 className="font-semibold">O agrega a alguien que ya tiene cuenta</h2>
           <p className="text-sm text-muted">
-            La persona debe crear su cuenta primero. Mándale este enlace:{" "}
+            Si la persona ya creó su cuenta, escribe su correo. Para crearla puede usar este enlace:{" "}
             <button
               onClick={() => {
                 navigator.clipboard.writeText(registro);
@@ -135,5 +137,119 @@ export default function Equipo() {
         ))}
       </div>
     </div>
+  );
+}
+
+type Codigo = { codigo: string; rol: Rol; creado_en: string; expira_en: string };
+
+/** El dueño crea un código de un solo uso (7 días) y lo manda por WhatsApp. */
+function InvitarConCodigo({ tallerId, tallerNombre }: { tallerId: string; tallerNombre: string }) {
+  const avisar = useAvisos();
+  const [rol, setRol] = useState<Rol>("recepcion");
+  const [creando, setCreando] = useState(false);
+  const [nuevo, setNuevo] = useState<Codigo | null>(null);
+  const [codigos, setCodigos] = useState<Codigo[]>([]);
+
+  const cargar = useCallback(async () => {
+    const { data } = await supabase().rpc("codigos_equipo", { p_taller_id: tallerId });
+    setCodigos((data ?? []) as Codigo[]);
+  }, [tallerId]);
+  useEffect(() => {
+    cargar();
+  }, [cargar]);
+
+  async function crear() {
+    setCreando(true);
+    const { data, error } = await supabase().rpc("crear_codigo_equipo", { p_taller_id: tallerId, p_rol: rol });
+    setCreando(false);
+    if (error) return avisar(mensajeError(error), "error");
+    setNuevo({ codigo: String(data), rol, creado_en: new Date().toISOString(), expira_en: "" });
+    cargar();
+  }
+
+  async function cancelar(c: Codigo) {
+    if (!confirm(`¿Cancelar el código ${c.codigo}? Ya no se podrá usar.`)) return;
+    const { error } = await supabase().rpc("cancelar_codigo_equipo", { p_taller_id: tallerId, p_codigo: c.codigo });
+    if (error) return avisar(mensajeError(error), "error");
+    if (nuevo?.codigo === c.codigo) setNuevo(null);
+    cargar();
+  }
+
+  const origen = typeof window !== "undefined" ? window.location.origin : "";
+  const mensaje = (c: Codigo) =>
+    `Hola, te invito al equipo de ${tallerNombre} en MYRAC Appointments como ${ROLES[c.rol].etiqueta.toLowerCase()}.\n\n` +
+    `1. Crea tu cuenta aquí: ${origen}/registro\n` +
+    `2. Elige "Tengo un código de acceso" y escribe:\n\n${c.codigo}\n\n` +
+    `El código sirve una sola vez durante 7 días.`;
+  const fecha = (iso: string) => new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "short" }).format(new Date(iso));
+
+  return (
+    <Tarjeta className="mb-6 space-y-4 p-5">
+      <div>
+        <h2 className="flex items-center gap-2 font-semibold">
+          <KeyRound className="size-4 text-brand" /> Invitar con código
+        </h2>
+        <p className="mt-1 text-sm text-muted">
+          Crea un código y mándalo por WhatsApp. La persona crea su cuenta, elige <strong>“Tengo un código de acceso”</strong> y lo
+          escribe. Sirve una sola vez durante 7 días.
+        </p>
+      </div>
+      <div className="flex flex-wrap items-end gap-3">
+        <Campo etiqueta="Rol" className="w-full sm:w-48">
+          <Selector value={rol} onChange={(e) => setRol(e.target.value as Rol)}>
+            {(Object.keys(ROLES) as Rol[]).map((r) => (
+              <option key={r} value={r}>
+                {ROLES[r].etiqueta}
+              </option>
+            ))}
+          </Selector>
+        </Campo>
+        <Boton onClick={crear} cargando={creando} variante="oscuro" icono={<KeyRound className="size-4" />}>
+          Crear código
+        </Boton>
+      </div>
+
+      {nuevo && (
+        <div className="space-y-3 rounded-2xl bg-zinc-950 p-4 text-white">
+          <p className="text-sm text-zinc-400">Código para {ROLES[nuevo.rol].etiqueta.toLowerCase()}:</p>
+          <p className="break-all font-mono text-2xl font-semibold tracking-wider">{nuevo.codigo}</p>
+          <div className="flex flex-wrap gap-2">
+            <a
+              href={`https://wa.me/?text=${encodeURIComponent(mensaje(nuevo))}`}
+              target="_blank"
+              rel="noopener"
+              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
+            >
+              <MessageCircle className="size-4" /> Enviar por WhatsApp
+            </a>
+            <button
+              onClick={() => {
+                navigator.clipboard.writeText(nuevo.codigo);
+                avisar("Código copiado");
+              }}
+              className="inline-flex items-center gap-2 rounded-xl bg-white/10 px-4 py-2 text-sm font-medium hover:bg-white/20"
+            >
+              <Copy className="size-4" /> Copiar código
+            </button>
+          </div>
+        </div>
+      )}
+
+      {codigos.length > 0 && (
+        <div className="divide-y divide-line rounded-xl ring-1 ring-line">
+          {codigos.map((c) => (
+            <div key={c.codigo} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2.5 text-sm">
+              <code className="break-all font-mono font-semibold">{c.codigo}</code>
+              <span className="text-muted">
+                {ROLES[c.rol].etiqueta} · vence {fecha(c.expira_en)}
+              </span>
+              <button onClick={() => cancelar(c)} className="ml-auto text-sm font-medium text-rose-600 hover:underline">
+                Cancelar
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+    </Tarjeta>
   );
 }

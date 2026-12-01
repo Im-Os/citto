@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, Check, KeyRound, Store, Zap, Hand } from "lucide-react";
+import { ArrowLeft, Check, KeyRound, LogOut, Store, Zap, Hand } from "lucide-react";
 import { Aviso, Boton, Campo, Cargando, Entrada, Interruptor, Logo, Numero, Selector, Tarjeta, cx } from "@/components/ui";
 import { EditorHorario, editorAHorario, horarioValido } from "@/components/editor-horario";
 import type { DiaHorario } from "@/components/editor-horario";
@@ -143,11 +143,9 @@ export default function Alta() {
 
   return (
     <div className="min-h-dvh">
-      <header className="mx-auto flex max-w-2xl items-center justify-between px-5 py-5">
+      <header className="mx-auto flex max-w-2xl items-center justify-between gap-3 px-5 py-5">
         <Logo />
-        <Link href="/panel" className="text-sm font-medium text-muted hover:text-zinc-900">
-          Ir al panel
-        </Link>
+        <MenuCuenta />
       </header>
       <main className="mx-auto max-w-2xl px-5 pb-16">
         {modo === "elegir" && (
@@ -328,6 +326,46 @@ export default function Alta() {
           </div>
         )}
       </main>
+    </div>
+  );
+}
+
+/** Muestra con qué cuenta se está creando el taller y permite salir (o volver al panel si ya tiene uno). */
+function MenuCuenta() {
+  const router = useRouter();
+  const [correo, setCorreo] = useState<string | null>(null);
+  const [tieneTaller, setTieneTaller] = useState(false);
+  const [saliendo, setSaliendo] = useState(false);
+
+  useEffect(() => {
+    const sb = supabase();
+    sb.auth.getUser().then(({ data }) => setCorreo(data.user?.email ?? null));
+    sb.rpc("mis_talleres").then(({ data }) => setTieneTaller(Array.isArray(data) && data.length > 0));
+  }, []);
+
+  async function salir() {
+    setSaliendo(true);
+    await supabase().auth.signOut({ scope: "local" });
+    router.replace("/entrar");
+  }
+
+  return (
+    <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+      {correo && <span className="hidden min-w-0 break-all text-right text-sm text-muted sm:block">{correo}</span>}
+      {tieneTaller && (
+        <Link href="/panel" className="whitespace-nowrap text-sm font-medium text-muted hover:text-zinc-900">
+          <span className="sm:hidden">Panel</span>
+          <span className="hidden sm:inline">Ir al panel</span>
+        </Link>
+      )}
+      <button
+        onClick={salir}
+        disabled={saliendo}
+        className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 py-2 sm:px-3 text-sm font-medium text-zinc-700 ring-1 ring-line hover:bg-white disabled:opacity-60"
+      >
+        <LogOut className="size-4" /> <span className="sm:hidden">Salir</span>
+        <span className="hidden sm:inline">Cerrar sesión</span>
+      </button>
     </div>
   );
 }
