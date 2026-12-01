@@ -26,6 +26,7 @@ import { LogoTaller } from "@/components/logo-taller";
 import { estiloMarca } from "@/lib/estados";
 import { supabase } from "@/lib/supabase";
 import { MANUAL_URL } from "@/lib/legal";
+import { CentroAvisos } from "@/components/centro-avisos";
 
 const NAV = [
   { href: "/panel", etiqueta: "Agenda", icono: CalendarDays },
@@ -78,9 +79,12 @@ function Marco({ children }: { children: ReactNode }) {
           <LogoTaller nombre={taller.nombre} logo={taller.logo_url} className="size-7 rounded-lg text-xs" />
           <span className="line-clamp-2 break-words text-[15px] leading-tight">{taller.nombre}</span>
         </span>
-        <Link href="/panel/citas/nueva" className="grid size-9 place-items-center rounded-xl bg-brand text-brand-ink" aria-label="Nueva cita">
-          <Plus className="size-5" />
-        </Link>
+        <span className="flex shrink-0 items-center gap-1">
+          <CentroAvisos variante="movil" />
+          <Link href="/panel/citas/nueva" className="grid size-9 place-items-center rounded-xl bg-brand text-brand-ink" aria-label="Nueva cita">
+            <Plus className="size-5" />
+          </Link>
+        </span>
       </header>
 
       <main className="mx-auto max-w-6xl px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:pb-12 lg:pt-10">{children}</main>
@@ -150,6 +154,9 @@ function Lateral({ alNavegar }: { alNavegar?: () => void }) {
         >
           <Plus className="size-4" /> Nueva cita
         </Link>
+        <div className="mt-1">
+          <CentroAvisos variante="lateral" />
+        </div>
       </div>
 
       <nav className="mt-4 flex-1 space-y-0.5 px-3">

@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, CalendarClock, Car, ChevronRight, Search, Wrench } from "lucide-react";
 import { MarcoPublico } from "@/components/marco-publico";
 import { SelectorHorario } from "@/components/selector-horario";
+import { DetallesFalla, enviarDetallesCita } from "@/components/detalles-falla";
 import { LEGAL } from "@/lib/legal";
 import { Area, Aviso, Boton, Campo, Cargando, Entrada, Tarjeta, Vacio, cx } from "@/components/ui";
 import { diaClave, enlaceWhatsApp, fechaLarga, hora, mayus } from "@/lib/fechas";
@@ -25,6 +26,8 @@ export function Reserva({ slug }: { slug: string }) {
   const [servicio, setServicio] = useState<Servicio | null>(null);
   const [inicio, setInicio] = useState<string | null>(null);
   const [f, setF] = useState({ nombre: "", telefono: "", email: "", marca: "", modelo: "", anio: "", placas: "", notas: "" });
+  const [testigos, setTestigos] = useState<string[]>([]);
+  const [audio, setAudio] = useState<Blob | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -104,7 +107,9 @@ export function Reserva({ slug }: { slug: string }) {
       return;
     }
     const fila = (data as { token: string }[])[0];
+    await enviarDetallesCita({ token: fila.token, testigos, audio });
     avisarCliente(fila.token);
+    void fetch("/api/avisos/cita-nueva", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: fila.token }) }).catch(() => {});
     router.push(`/cita/${fila.token}?nueva=1`);
   }
 
@@ -255,8 +260,12 @@ export function Reserva({ slug }: { slug: string }) {
                 <Entrada value={f.placas} onChange={(e) => setF({ ...f, placas: e.target.value.toUpperCase() })} className="font-mono" />
               </Campo>
             </div>
-            <Campo etiqueta="¿Algo que debamos saber? (opcional)">
-              <Area value={f.notas} onChange={(e) => setF({ ...f, notas: e.target.value })} placeholder="Ruidos, testigos encendidos, cuándo empezó la falla…" />
+            <div className="flex items-center gap-2 pt-2 text-sm font-semibold">
+              <Wrench className="size-4 text-brand" /> ¿Qué le pasa al auto?
+            </div>
+            <DetallesFalla testigos={testigos} onTestigos={setTestigos} onAudio={setAudio} />
+            <Campo etiqueta="Cuéntanos más (opcional)">
+              <Area value={f.notas} onChange={(e) => setF({ ...f, notas: e.target.value })} placeholder="Cuándo empezó la falla, en qué momento se escucha el ruido…" />
             </Campo>
             {error && <Aviso tono="error">{error}</Aviso>}
             <Boton onClick={reservar} cargando={enviando} tam="lg" className="w-full">

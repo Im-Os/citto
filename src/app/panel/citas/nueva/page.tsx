@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Car, Check, Zap } from "lucide-react";
 import { usePanel } from "@/components/panel-contexto";
 import { ModalRecibir } from "@/components/citas";
+import { DetallesFalla, enviarDetallesCita } from "@/components/detalles-falla";
 import { Area, Aviso, Boton, Campo, Entrada, Interruptor, Selector, Tarjeta, cx, useAvisos } from "@/components/ui";
 import { aInstante, fechaLarga, hora, hora24, hoyClave, relativoDia, sumarDias } from "@/lib/fechas";
 import { mensajeError, supabase } from "@/lib/supabase";
@@ -103,6 +104,9 @@ export default function NuevaCita() {
 
   const enDisponibilidad = slots?.some((s) => hora24(s.inicio, tz) === horaSel);
 
+  const [testigos, setTestigos] = useState<string[]>([]);
+  const [audio, setAudio] = useState<Blob | null>(null);
+
   async function guardar() {
     setError(null);
     if (!servicioId) return setError("Elige el servicio.");
@@ -124,8 +128,16 @@ export default function NuevaCita() {
       p_placas: placas || null,
       p_notas: notas || null,
     });
+    if (error) {
+      setGuardando(false);
+      return setError(mensajeError(error));
+    }
+    if (testigos.length || audio) {
+      const { data: ses } = await supabase().auth.getSession();
+      const ok = await enviarDetallesCita({ citaId: data as string, accessToken: ses.session?.access_token, testigos, audio });
+      if (!ok) avisar("La cita quedó guardada, pero no se pudo subir el audio o los testigos");
+    }
     setGuardando(false);
-    if (error) return setError(mensajeError(error));
     if (!ahora) supabase()
       .from("citas")
       .select("token_cliente")
@@ -291,8 +303,9 @@ export default function NuevaCita() {
               <Entrada value={placas} onChange={(e) => setPlacas(e.target.value.toUpperCase())} className="font-mono" />
             </Campo>
           </div>
+          <DetallesFalla testigos={testigos} onTestigos={setTestigos} onAudio={setAudio} />
           <Campo etiqueta="Notas">
-            <Area value={notas} onChange={(e) => setNotas(e.target.value)} placeholder="Síntomas, ruido, testigo encendido…" />
+            <Area value={notas} onChange={(e) => setNotas(e.target.value)} placeholder="Síntomas, cuándo empezó, cuándo se escucha el ruido…" />
           </Campo>
         </Tarjeta>
 
