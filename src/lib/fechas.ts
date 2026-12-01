@@ -130,3 +130,25 @@ export function enlaceWhatsApp(telefono: string, texto?: string): string {
   const numero = d.length === 10 ? `52${d}` : d;
   return `https://wa.me/${numero}${texto ? `?text=${encodeURIComponent(texto)}` : ""}`;
 }
+
+/** Primer día del mes de una clave ("YYYY-MM-01"). */
+export function inicioMes(clave: string): string {
+  return `${clave.slice(0, 7)}-01`;
+}
+
+/** Suma meses a una clave y devuelve el primer día de ese mes. */
+export function sumarMeses(clave: string, n: number): string {
+  const [y, m] = clave.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1 + n, 1)).toISOString().slice(0, 10);
+}
+
+/** Días que se muestran en la cuadrícula del mes: semanas completas de lunes a domingo. */
+export function diasCuadriculaMes(clave: string): string[] {
+  const primero = inicioMes(clave);
+  const ultimo = sumarDias(sumarMeses(primero, 1), -1);
+  const desde = inicioSemana(primero);
+  const hasta = sumarDias(inicioSemana(ultimo), 7);
+  const dias: string[] = [];
+  for (let d = desde; d < hasta; d = sumarDias(d, 1)) dias.push(d);
+  return dias;
+}

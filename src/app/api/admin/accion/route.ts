@@ -16,7 +16,8 @@ type Cuerpo = {
     | "agregar_admin"
     | "quitar_admin"
     | "sincronizar"
-    | "enlace_contrasena";
+    | "enlace_contrasena"
+    | "logo";
   taller_id?: string;
   dias?: number;
   hasta?: string | null;
@@ -26,6 +27,7 @@ type Cuerpo = {
   slug?: string;
   email?: string;
   user_id?: string;
+  imagen?: string; // WebP en base64 (ya procesado en el navegador)
 };
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -126,6 +128,24 @@ export async function POST(req: Request) {
         if (error || !data?.properties?.action_link) throw error ?? new Error("No se pudo generar el enlace.");
         await bitacora(admin.id, "enlace_contrasena", c.taller_id ?? null, { email });
         return Response.json({ ok: true, enlace: data.properties.action_link });
+      }
+      case "logo": {
+        // Sube (o reajusta) el logo de un taller. El navegador ya lo dejó cuadrado en WebP.
+        const datos = Buffer.from((c.imagen ?? "").replace(/^data:image\/webp;base64,/, ""), "base64");
+        if (datos.length < 100 || datos.length > 1024 * 1024 || datos.subarray(8, 12).toString("ascii") !== "WEBP")
+          return Response.json({ error: "Imagen inválida." }, { status: 400 });
+        const { data: t } = await db.from("talleres").select("logo_url").eq("id", c.taller_id).maybeSingle();
+        if (!t) return Response.json({ error: "Taller no encontrado." }, { status: 404 });
+        const ruta = `${c.taller_id}/logo-${Date.now()}.webp`;
+        const { error: e1 } = await db.storage.from("logos").upload(ruta, datos, { contentType: "image/webp", cacheControl: "31536000" });
+        if (e1) throw e1;
+        const url = db.storage.from("logos").getPublicUrl(ruta).data.publicUrl;
+        const { error: e2 } = await db.from("talleres").update({ logo_url: url }).eq("id", c.taller_id);
+        if (e2) throw e2;
+        const i = t.logo_url?.indexOf("/logos/") ?? -1;
+        if (t.logo_url && i >= 0) await db.storage.from("logos").remove([t.logo_url.slice(i + 7).split("?")[0]]);
+        await bitacora(admin.id, "logo", c.taller_id!);
+        return Response.json({ ok: true, logo_url: url });
       }
       case "sincronizar": {
         const { data: s } = await db.from("suscripciones").select("mp_preapproval_id,mp_preapproval_nuevo").eq("taller_id", c.taller_id).maybeSingle();
