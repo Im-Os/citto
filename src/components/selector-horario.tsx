@@ -16,6 +16,7 @@ export function SelectorHorario({
   valor,
   onElegir,
   excluir,
+  profesionalId,
 }: {
   slug: string;
   servicioId: string;
@@ -24,6 +25,8 @@ export function SelectorHorario({
   valor: string | null;
   onElegir: (inicio: string) => void;
   excluir?: string;
+  /** Giro dental: solo horarios de este profesional (null = cualquiera). */
+  profesionalId?: string | null;
 }) {
   const [slots, setSlots] = useState<Slot[] | null>(null);
   const [dia, setDia] = useState<string | null>(null);
@@ -34,7 +37,13 @@ export function SelectorHorario({
   useEffect(() => {
     setSlots(null);
     supabase()
-      .rpc("horarios_disponibles", { p_slug: slug, p_servicio_id: servicioId, p_desde: hoy, p_hasta: sumarDias(hoy, diasMax) })
+      .rpc("horarios_disponibles", {
+        p_slug: slug,
+        p_servicio_id: servicioId,
+        p_desde: hoy,
+        p_hasta: sumarDias(hoy, diasMax),
+        ...(profesionalId !== undefined ? { p_profesional_id: profesionalId } : {}),
+      })
       .then(({ data }) => {
         const lista = ((data ?? []) as Slot[]).filter((s) => s.inicio !== excluir);
         setSlots(lista);
@@ -42,7 +51,7 @@ export function SelectorHorario({
         setDia(primero);
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [slug, servicioId, tz, diasMax, hoy]);
+  }, [slug, servicioId, tz, diasMax, hoy, profesionalId]);
 
   const porDia = useMemo(() => {
     const m = new Map<string, Slot[]>();

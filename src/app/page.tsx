@@ -3,6 +3,8 @@ import Link from "next/link";
 import { CalendarCheck2, Car, Gauge, Link2, ShieldCheck, Smartphone, Warehouse } from "lucide-react";
 import { Logo } from "@/components/ui";
 import { LugaresFundador } from "@/components/lugares-fundador";
+import { GIRO } from "@/giros";
+import { InicioDental } from "@/components/inicio-dental";
 
 const PUNTOS = [
   {
@@ -38,6 +40,10 @@ const PUNTOS = [
 ];
 
 export default function Inicio() {
+  return GIRO.id === "dental" ? <InicioDental /> : <InicioTaller />;
+}
+
+function InicioTaller() {
   return (
     <div className="min-h-dvh bg-white">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5">

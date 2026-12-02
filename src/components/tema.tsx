@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Monitor, Moon, Sun } from "lucide-react";
 import { cx } from "@/components/ui";
+import { GIRO } from "@/giros";
 
 export type Tema = "sistema" | "claro" | "oscuro";
 const CLAVE = "myrac:tema";
@@ -13,7 +14,7 @@ export const SCRIPT_TEMA = `(function(){try{var t=localStorage.getItem("${CLAVE}
 function aplicar(t: Tema) {
   const oscuro = t === "oscuro" || (t === "sistema" && window.matchMedia("(prefers-color-scheme: dark)").matches);
   document.documentElement.classList.toggle("oscuro", oscuro);
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", oscuro ? "#0e0e10" : "#0a0a0b");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", oscuro ? "#0e0e10" : GIRO.colorTema);
 }
 
 function leer(): Tema {

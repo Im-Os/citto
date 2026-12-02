@@ -32,7 +32,7 @@ export async function POST(req: Request) {
     const auto = [c.vehiculo?.marca, c.vehiculo?.modelo].filter(Boolean).join(" ");
     const r = await notificarTaller(c.taller_id, {
       titulo: c.estado === "pendiente" ? "Nueva cita por confirmar" : "Nueva cita agendada",
-      cuerpo: `${c.cliente?.nombre ?? "Cliente"} · ${auto} · ${c.servicio?.nombre ?? ""}\n${mayus(fechaLarga(diaClave(c.inicio, tz)))}, ${hora(c.inicio, tz)}`,
+      cuerpo: `${[c.cliente?.nombre ?? "Cliente", auto, c.servicio?.nombre].filter(Boolean).join(" · ")}\n${mayus(fechaLarga(diaClave(c.inicio, tz)))}, ${hora(c.inicio, tz)}`,
       url: "/panel",
       etiqueta: `cita-${c.id}`,
     });

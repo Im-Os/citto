@@ -19,7 +19,9 @@ import {
   X,
   ShieldCheck,
   BookOpen,
+  Stethoscope,
 } from "lucide-react";
+import { GIRO, T } from "@/giros";
 import { ProveedorPanel, usePanel } from "@/components/panel-contexto";
 import { Cargando, Logo, ProveedorAvisos, cx } from "@/components/ui";
 import { LogoTaller } from "@/components/logo-taller";
@@ -29,9 +31,15 @@ import { MANUAL_URL } from "@/lib/legal";
 import { CentroAvisos } from "@/components/centro-avisos";
 import { SelectorTema } from "@/components/tema";
 
-const NAV = [
+// Cada giro muestra solo lo que usa: bahías en talleres, profesionales en consultorios.
+type ItemNav = { href: string; etiqueta: string; icono: typeof CalendarDays; soloDueno?: boolean };
+const LUGARES: ItemNav = GIRO.funciones.bahias
+  ? { href: "/panel/bahias", etiqueta: "Bahías", icono: Warehouse }
+  : { href: "/panel/profesionales", etiqueta: "Profesionales", icono: Stethoscope };
+
+const NAV: ItemNav[] = [
   { href: "/panel", etiqueta: "Agenda", icono: CalendarDays },
-  { href: "/panel/bahias", etiqueta: "Bahías", icono: Warehouse },
+  LUGARES,
   { href: "/panel/servicios", etiqueta: "Servicios", icono: Wrench, soloDueno: true },
   { href: "/panel/equipo", etiqueta: "Equipo", icono: Users },
   { href: "/panel/configuracion", etiqueta: "Configuración", icono: Settings2 },
@@ -141,7 +149,7 @@ function Lateral({ alNavegar }: { alNavegar?: () => void }) {
               </button>
             ))}
             <Link href="/alta" className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-zinc-400 hover:bg-white/10">
-              <Plus className="size-4" /> Agregar taller
+              <Plus className="size-4" /> Agregar {T.negocio}
             </Link>
           </div>
         )}
@@ -222,7 +230,7 @@ function BarraInferior() {
   const ruta = usePathname();
   const items = [
     { href: "/panel", etiqueta: "Agenda", icono: CalendarDays },
-    { href: "/panel/bahias", etiqueta: "Bahías", icono: Warehouse },
+    LUGARES,
     { href: "/panel/configuracion", etiqueta: "Ajustes", icono: Settings2 },
   ];
   return (

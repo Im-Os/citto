@@ -28,6 +28,52 @@
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
+/* Citto Dental ------------------------------------------------------------------------------
+   Misma app, otra piel: neutros cálidos de Citto (marfil, arena, piedra, tinta) en lugar del gris
+   frío, acento azul petróleo y tipografía Plus Jakarta Sans. Se activa con <html data-giro="dental">.
+   Se reasigna la escala zinc completa para no tocar cada componente. */
+html[data-giro="dental"] {
+  --brand: #1d5c68;
+  --bg: #faf7f2;
+  --surface: #ffffff;
+  --ink: #1e2422;
+  --muted: #6b655c;
+  --line: #e6ded1;
+  --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-zinc-50: #f8f5ef;
+  --color-zinc-100: #f1ece3;
+  --color-zinc-200: #e6ded1;
+  --color-zinc-300: #d9cfbf;
+  --color-zinc-400: #a89f92;
+  --color-zinc-500: #857d72;
+  --color-zinc-600: #6b655c;
+  --color-zinc-700: #4a453e;
+  --color-zinc-800: #2f302c;
+  --color-zinc-900: #1e2422;
+  --color-zinc-950: #161b1a;
+}
+html[data-giro="dental"] body {
+  font-family: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.005em;
+}
+html[data-giro="dental"].oscuro {
+  --bg: #121615;
+  --surface: #1a1f1e;
+  --line: #2b3230;
+  --color-white: #1a1f1e;
+  --color-zinc-50: #1f2524;
+  --color-zinc-100: #262d2b;
+  --color-zinc-200: #333b39;
+  --color-zinc-300: #46504d;
+  --color-zinc-400: #87908c;
+  --color-zinc-500: #a3aba7;
+  --color-zinc-600: #b9c0bc;
+  --color-zinc-700: #d6dbd8;
+  --color-zinc-800: #e7ebe9;
+  --color-zinc-900: #f4f6f5;
+  --color-zinc-950: #fafaf8;
+}
+
 html {
   -webkit-tap-highlight-color: transparent;
   background: var(--bg);

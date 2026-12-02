@@ -9,6 +9,7 @@ import { EditorHorario, editorAHorario, horarioValido } from "@/components/edito
 import type { DiaHorario } from "@/components/editor-horario";
 import { mensajeError, supabase } from "@/lib/supabase";
 import { LIMITE_PANEL_MIN, useCierrePorInactividad } from "@/lib/sesion";
+import { GIRO, T } from "@/giros";
 
 const HORARIO_INICIAL: DiaHorario[] = [
   ...Array.from({ length: 5 }, () => ({ abierto: true, abre: "09:00", cierra: "18:00" })),
@@ -43,8 +44,8 @@ export default function Alta() {
   const [telefono, setTelefono] = useState("");
   const [slugLibre, setSlugLibre] = useState<boolean | null>(null);
   // Paso 2
-  const [bahias, setBahias] = useState(4);
-  const [cupo, setCupo] = useState(2);
+  const [bahias, setBahias] = useState(GIRO.funciones.bahias ? 4 : 2);
+  const [cupo, setCupo] = useState(GIRO.funciones.cupoPorBloque ? 2 : 1);
   const [intervalo, setIntervalo] = useState(30);
   const [dias, setDias] = useState<DiaHorario[]>(HORARIO_INICIAL);
   // Paso 3
@@ -74,7 +75,7 @@ export default function Alta() {
 
   async function crear() {
     setError(null);
-    if (nombre.trim().length < 2) return setError("Escribe el nombre del taller.");
+    if (nombre.trim().length < 2) return setError(`Escribe el nombre del ${T.negocio}.`);
     if (!slugFinal || slugLibre === false) return setError("Elige otra dirección para tu página.");
     const tel = telefono.replace(/\D/g, "");
     if (tel && tel.length !== 10) return setError("El teléfono debe tener 10 dígitos.");
@@ -150,18 +151,18 @@ export default function Alta() {
       <main className="mx-auto max-w-2xl px-5 pb-16">
         {modo === "elegir" && (
           <div className="aparecer pt-6">
-            <h1 className="text-[28px] font-semibold tracking-tight">Vamos a preparar tu taller</h1>
+            <h1 className="text-[28px] font-semibold tracking-tight">Vamos a preparar tu {T.negocio}</h1>
             <p className="mt-1.5 text-[15px] text-muted">Elige cómo quieres empezar.</p>
             <div className="mt-8 grid gap-3 sm:grid-cols-2">
               <button onClick={() => setModo("nuevo")} className="rounded-2xl bg-white p-5 text-left ring-1 ring-line transition hover:ring-zinc-400">
                 <Store className="size-6 text-brand" />
-                <p className="mt-4 font-semibold">Registrar mi taller</p>
-                <p className="mt-1 text-sm text-muted">Configura nombre, bahías y horario. 30 días gratis.</p>
+                <p className="mt-4 font-semibold">Registrar mi {T.negocio}</p>
+                <p className="mt-1 text-sm text-muted">Configura nombre, {T.lugares} y horario. 30 días gratis.</p>
               </button>
               <button onClick={() => setModo("codigo")} className="rounded-2xl bg-white p-5 text-left ring-1 ring-line transition hover:ring-zinc-400">
                 <KeyRound className="size-6 text-zinc-700" />
                 <p className="mt-4 font-semibold">Tengo un código de acceso</p>
-                <p className="mt-1 text-sm text-muted">Tu taller ya está cargado y te dieron un código.</p>
+                <p className="mt-1 text-sm text-muted">Tu {T.negocio} ya está cargado y te dieron un código.</p>
               </button>
             </div>
           </div>
@@ -176,11 +177,11 @@ export default function Alta() {
             <p className="mt-1.5 text-[15px] text-muted">Escríbelo tal como te lo dieron.</p>
             <Tarjeta className="mt-6 space-y-4 p-5">
               <Campo etiqueta="Código">
-                <Entrada value={codigo} onChange={(e) => setCodigo(e.target.value.toUpperCase())} placeholder="MYRAC-XXXX-XXXX" className="font-mono tracking-wider" />
+                <Entrada value={codigo} onChange={(e) => setCodigo(e.target.value.toUpperCase())} placeholder={GIRO.funciones.bahias ? "MYRAC-XXXX-XXXX" : "CODIGO-XXXX"} className="font-mono tracking-wider" />
               </Campo>
               {error && <Aviso tono="error">{error}</Aviso>}
               <Boton onClick={reclamar} cargando={cargando} disabled={codigo.trim().length < 4} className="w-full" variante="oscuro">
-                Entrar a mi taller
+                Entrar a mi {T.negocio}
               </Boton>
             </Tarjeta>
           </div>
@@ -189,7 +190,7 @@ export default function Alta() {
         {modo === "nuevo" && (
           <div className="pt-2">
             <div className="mb-8 flex items-center gap-2">
-              {["Tu taller", "Capacidad y horario", "Confirmación"].map((t, i) => (
+              {[`Tu ${T.negocio}`, "Capacidad y horario", "Confirmación"].map((t, i) => (
                 <div key={t} className="flex flex-1 flex-col gap-2">
                   <div className={cx("h-1.5 rounded-full", i + 1 <= paso ? "bg-brand" : "bg-zinc-200")} />
                   <span className={cx("text-xs font-medium", i + 1 === paso ? "text-zinc-900" : "text-zinc-400")}>{t}</span>
@@ -199,11 +200,11 @@ export default function Alta() {
 
             {paso === 1 && (
               <div className="aparecer">
-                <h1 className="text-[26px] font-semibold tracking-tight">¿Cómo se llama tu taller?</h1>
+                <h1 className="text-[26px] font-semibold tracking-tight">¿Cómo se llama tu {T.negocio}?</h1>
                 <p className="mt-1 text-[15px] text-muted">Así lo verán tus clientes en tu página de citas.</p>
                 <Tarjeta className="mt-6 space-y-4 p-5">
-                  <Campo etiqueta="Nombre del taller">
-                    <Entrada value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Ej. Taller Mecánico López" autoFocus />
+                  <Campo etiqueta={`Nombre del ${T.negocio}`}>
+                    <Entrada value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder={GIRO.funciones.bahias ? "Ej. Taller Mecánico López" : "Ej. Clínica Dental Sonríe"} autoFocus />
                   </Campo>
                   <Campo
                     etiqueta="Dirección de tu página"
@@ -219,12 +220,12 @@ export default function Alta() {
                           setSlug(e.target.value);
                         }}
                         className="h-full flex-1 bg-transparent pr-3 text-[15px] outline-none"
-                        placeholder="mi-taller"
+                        placeholder={GIRO.funciones.bahias ? "mi-taller" : "mi-consultorio"}
                       />
                       {slugLibre && <Check className="mr-3 size-4 text-emerald-600" />}
                     </div>
                   </Campo>
-                  <Campo etiqueta="Teléfono / WhatsApp del taller" ayuda="Opcional. Se muestra a tus clientes.">
+                  <Campo etiqueta={`Teléfono / WhatsApp del ${T.negocio}`} ayuda={`Opcional. Se muestra a tus ${T.clientes}.`}>
                     <Entrada inputMode="tel" value={telefono} onChange={(e) => setTelefono(e.target.value)} placeholder="443 123 4567" />
                   </Campo>
                   {error && <Aviso tono="error">{error}</Aviso>}
@@ -238,15 +239,18 @@ export default function Alta() {
             {paso === 2 && (
               <div className="aparecer">
                 <h1 className="text-[26px] font-semibold tracking-tight">Capacidad y horario</h1>
-                <p className="mt-1 text-[15px] text-muted">Con esto calculamos los horarios que se ofrecen a tus clientes.</p>
+                <p className="mt-1 text-[15px] text-muted">Con esto calculamos los horarios que se ofrecen a tus {T.clientes}.</p>
                 <Tarjeta className="mt-6 divide-y divide-line">
                   <div className="flex flex-wrap items-center justify-between gap-3 p-5">
                     <div>
-                      <p className="font-medium">Bahías de trabajo</p>
-                      <p className="text-sm text-muted">Lugares donde un auto puede quedarse en reparación.</p>
+                      <p className="font-medium">{GIRO.funciones.bahias ? "Bahías de trabajo" : "Sillones dentales"}</p>
+                      <p className="text-sm text-muted">
+                        {GIRO.funciones.bahias ? "Lugares donde un auto puede quedarse en reparación." : "Pacientes que se pueden atender al mismo tiempo."}
+                      </p>
                     </div>
                     <Numero valor={bahias} onCambio={setBahias} min={1} max={200} />
                   </div>
+                  {GIRO.funciones.cupoPorBloque && (
                   <div className="flex flex-wrap items-center justify-between gap-3 p-5">
                     <div>
                       <p className="font-medium">Autos que recibes a la vez</p>
@@ -254,10 +258,11 @@ export default function Alta() {
                     </div>
                     <Numero valor={cupo} onCambio={setCupo} min={1} max={50} />
                   </div>
+                  )}
                   <div className="flex flex-wrap items-center justify-between gap-3 p-5">
                     <div>
-                      <p className="font-medium">Bloques de horario</p>
-                      <p className="text-sm text-muted">Cada cuánto se puede agendar una llegada.</p>
+                      <p className="font-medium">{GIRO.funciones.bahias ? "Bloques de horario" : "Intervalo de horarios"}</p>
+                      <p className="text-sm text-muted">{GIRO.funciones.bahias ? "Cada cuánto se puede agendar una llegada." : "Cada cuánto puede empezar una cita."}</p>
                     </div>
                     <Selector value={intervalo} onChange={(e) => setIntervalo(Number(e.target.value))} className="w-40">
                       {[15, 20, 30, 45, 60, 90, 120].map((m) => (
@@ -301,13 +306,13 @@ export default function Alta() {
                   >
                     <Zap className="size-6 text-brand" />
                     <p className="mt-4 font-semibold">Confirmación automática</p>
-                    <p className="mt-1 text-sm text-muted">El cliente recibe su cita confirmada al instante. Ideal cuando tu capacidad ya está bien configurada.</p>
+                    <p className="mt-1 text-sm text-muted">El {T.cliente} recibe su cita confirmada al instante. Ideal cuando tu capacidad ya está bien configurada.</p>
                   </button>
                 </div>
                 <Tarjeta className="mt-4 flex items-center gap-4 p-4">
                   <Zap className="size-5 shrink-0 text-brand" />
                   <p className="flex-1 text-sm text-zinc-700">
-                    <span className="font-medium">Sugerencia:</span> empieza confirmando a mano unos días; cuando veas que tus horarios y bahías están
+                    <span className="font-medium">Sugerencia:</span> empieza confirmando a mano unos días; cuando veas que tus horarios y {T.lugares} están
                     bien ajustados, activa la confirmación automática y ahórrate ese paso.
                   </p>
                   <Interruptor activo={auto} onCambio={setAuto} etiqueta="Confirmación automática" />

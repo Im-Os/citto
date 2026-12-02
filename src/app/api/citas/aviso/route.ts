@@ -1,6 +1,7 @@
 import { supabaseAdmin } from "@/lib/servidor/supabase-admin";
 import { enviarCorreo, plantillaCita } from "@/lib/servidor/correo";
 import { diaClave, fechaLarga, hora, mayus } from "@/lib/fechas";
+import { GIRO } from "@/giros";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +14,7 @@ type Fila = {
   aviso_inicio: string | null;
   cliente: { nombre: string; email: string | null } | null;
   vehiculo: { marca: string; modelo: string; anio: number | null } | null;
+  profesional?: { titulo: string; nombre: string } | null;
   servicio: { nombre: string } | null;
   taller: { nombre: string; color_marca: string; logo_url: string | null; zona_horaria: string; direccion: string | null } | null;
 };
@@ -36,7 +38,8 @@ export async function POST(req: Request) {
     const { data } = await db
       .from("citas")
       .select(
-        "id,inicio,estado,token_cliente,aviso_estado,aviso_inicio,cliente:clientes(nombre,email),vehiculo:vehiculos(marca,modelo,anio),servicio:servicios(nombre),taller:talleres(nombre,color_marca,logo_url,zona_horaria,direccion)",
+        "id,inicio,estado,token_cliente,aviso_estado,aviso_inicio,cliente:clientes(nombre,email),vehiculo:vehiculos(marca,modelo,anio),servicio:servicios(nombre),taller:talleres(nombre,color_marca,logo_url,zona_horaria,direccion)" +
+          (GIRO.funciones.profesionales ? ",profesional:profesionales(titulo,nombre)" : ""),
       )
       .eq("token_cliente", token)
       .maybeSingle();
@@ -58,7 +61,11 @@ export async function POST(req: Request) {
       fecha: mayus(fechaLarga(diaClave(c.inicio, tz))),
       hora: hora(c.inicio, tz),
       servicio: c.servicio?.nombre ?? "",
-      vehiculo: [c.vehiculo?.marca, c.vehiculo?.modelo, c.vehiculo?.anio].filter(Boolean).join(" "),
+      vehiculo: GIRO.funciones.vehiculo
+        ? [c.vehiculo?.marca, c.vehiculo?.modelo, c.vehiculo?.anio].filter(Boolean).join(" ")
+        : c.profesional
+          ? `${c.profesional.titulo} ${c.profesional.nombre}`
+          : "",
       enlace: `${origen}/cita/${c.token_cliente}`,
       direccion: c.taller.direccion,
       logo: c.taller.logo_url,

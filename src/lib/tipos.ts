@@ -55,7 +55,22 @@ export type Servicio = {
   tipo: TipoServicio;
   activo: boolean;
   orden: number;
+  /** Solo en giros con duración por servicio (dental). */
+  duracion_min?: number;
 };
+
+/** Profesional del consultorio (giro dental). El título se elige al darlo de alta. */
+export type Titulo = "Dr." | "Dra.";
+export type Profesional = {
+  id: string;
+  titulo: Titulo;
+  nombre: string;
+  especialidad: string | null;
+  color: string;
+  activo: boolean;
+  orden: number;
+};
+export type ProfesionalPublico = Pick<Profesional, "id" | "titulo" | "nombre" | "especialidad" | "color"> & { servicios: string[] };
 
 export type Horario = { dia_semana: number; abre: string; cierra: string };
 
@@ -74,6 +89,10 @@ export type CitaAgenda = {
   cliente: { id: string; nombre: string; telefono: string; email: string | null } | null;
   vehiculo: { id: string; marca: string; modelo: string; anio: number | null; placas: string | null } | null;
   servicio: { id: string; nombre: string; tipo: TipoServicio } | null;
+  /** Giro dental */
+  profesional?: { id: string; titulo: Titulo; nombre: string; color: string } | null;
+  duracion_min?: number;
+  primera_vez?: boolean;
 };
 
 export type Estancia = {

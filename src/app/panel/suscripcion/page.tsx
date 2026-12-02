@@ -7,6 +7,7 @@ import { Aviso, Boton, Campo, Cargando, EncabezadoPagina, Entrada, Insignia, Mod
 import { diaClave, fechaLarga } from "@/lib/fechas";
 import { supabase } from "@/lib/supabase";
 import { LUGARES_FUNDADOR } from "@/lib/fundador";
+import { GIRO, T } from "@/giros";
 
 type Suscripcion = {
   plan_id: string | null;
@@ -25,7 +26,7 @@ const BENEFICIOS = [
   "Página de citas con tu marca y código QR",
   "Agenda en tiempo real y confirmaciones",
   "Aviso al cliente por WhatsApp y correo",
-  "Tablero de bahías",
+  GIRO.funciones.bahias ? "Tablero de bahías" : "Agenda por profesional y sillón",
   "Equipo ilimitado",
 ];
 
@@ -259,13 +260,13 @@ export default function SuscripcionPagina() {
 
       {!sus?.fundador && lugares !== null && lugares > 0 && (
         <Aviso tono="alerta" className="mt-4">
-          <span className="font-semibold">Precio fundador:</span> los primeros {LUGARES_FUNDADOR} talleres que se suscriban conservan su precio para siempre, aunque
+          <span className="font-semibold">Precio fundador:</span> los primeros {LUGARES_FUNDADOR} {T.negocios} que se suscriban conservan su precio para siempre, aunque
           suba después. Quedan {lugares} {lugares === 1 ? "lugar" : "lugares"}.
         </Aviso>
       )}
 
       <p className="mt-4 flex items-center gap-2 text-sm text-muted">
-        <ShieldCheck className="size-4 text-emerald-600" /> Tus datos de pago los maneja Mercado Pago; MYRAC nunca ve tu tarjeta.
+        <ShieldCheck className="size-4 text-emerald-600" /> Tus datos de pago los maneja Mercado Pago; {GIRO.producto} nunca ve tu tarjeta.
       </p>
 
       {pagos.length > 0 && (
@@ -352,7 +353,7 @@ export default function SuscripcionPagina() {
         }
       >
         <p className="text-[15px] text-zinc-700">
-          Ya no se te cobrará. Tu taller seguirá recibiendo citas hasta el {fechaVence ?? "fin del periodo pagado"}; después, tu página de citas se pausará hasta que vuelvas a suscribirte.
+          Ya no se te cobrará. Tu {T.negocio} seguirá recibiendo citas hasta el {fechaVence ?? "fin del periodo pagado"}; después, tu página de citas se pausará hasta que vuelvas a suscribirte.
         </p>
       </Modal>
     </div>

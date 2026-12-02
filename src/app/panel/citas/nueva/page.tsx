@@ -12,6 +12,8 @@ import { aInstante, fechaLarga, hora, hora24, hoyClave, relativoDia, sumarDias }
 import { mensajeError, supabase } from "@/lib/supabase";
 import { avisarCliente } from "@/lib/avisos";
 import type { Categoria, Servicio, Slot } from "@/lib/tipos";
+import { GIRO } from "@/giros";
+import { NuevaCitaDental } from "@/components/nueva-cita-dental";
 
 type ClienteHallado = {
   id: string;
@@ -21,6 +23,10 @@ type ClienteHallado = {
 };
 
 export default function NuevaCita() {
+  return GIRO.funciones.profesionales ? <NuevaCitaDental /> : <NuevaCitaTaller />;
+}
+
+function NuevaCitaTaller() {
   const { taller } = usePanel();
   const tz = taller.zona_horaria;
   const router = useRouter();

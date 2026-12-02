@@ -7,6 +7,7 @@ import { LogoTaller } from "@/components/logo-taller";
 import { Boton, useAvisos } from "@/components/ui";
 import { mensajeError, supabase } from "@/lib/supabase";
 import { prepararImagen, rutaDesdeUrl } from "@/lib/logo";
+import { T } from "@/giros";
 
 export function SubirLogo() {
   const { taller, recargarTaller } = usePanel();
@@ -51,7 +52,7 @@ export function SubirLogo() {
 
   return (
     <div>
-      <p className="mb-2 text-[13px] font-medium text-zinc-700">Logo del taller</p>
+      <p className="mb-2 text-[13px] font-medium text-zinc-700">Logo del {T.negocio}</p>
       <div className="flex flex-wrap items-center gap-4">
         <LogoTaller nombre={taller.nombre} logo={taller.logo_url} className="size-20 rounded-2xl text-3xl" />
         <div className="space-y-2">

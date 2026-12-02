@@ -11,6 +11,7 @@ import { EditorHorario, editorAHorario, horarioAEditor, horarioValido } from "@/
 import type { DiaHorario } from "@/components/editor-horario";
 import { Area, Aviso, Boton, Campo, Cargando, EncabezadoPagina, Entrada, Interruptor, Numero, Selector, Tarjeta, Vacio, cx, useAvisos } from "@/components/ui";
 import { COLORES_MARCA, tintaSobre } from "@/lib/estados";
+import { GIRO, T } from "@/giros";
 import { aInstante, diaClave, fechaCorta, hora, hora24, hoyClave, mayus, sumarDias } from "@/lib/fechas";
 import { mensajeError, supabase } from "@/lib/supabase";
 import type { Bloqueo, Horario } from "@/lib/tipos";
@@ -32,13 +33,13 @@ export default function Configuracion() {
         <EncabezadoPagina titulo="Configuración" descripcion="Ajustes de este dispositivo." />
         <div className="space-y-8">
           <Apariencia />
-          <Aviso tono="info">Los datos del taller, el horario y la página de citas solo los puede cambiar el dueño.</Aviso>
+          <Aviso tono="info">Los datos del {T.negocio}, el horario y la página de citas solo los puede cambiar el dueño.</Aviso>
         </div>
       </div>
     );
   return (
     <div>
-      <EncabezadoPagina titulo="Configuración" descripcion="Ajusta tu taller. Los cambios se reflejan al instante en tu página de citas." />
+      <EncabezadoPagina titulo="Configuración" descripcion={`Ajusta tu ${T.negocio}. Los cambios se reflejan al instante en tu página de citas.`} />
       <nav className="-mx-4 mb-6 flex gap-1 overflow-x-auto px-4 scrollbar-none sm:mx-0 sm:px-0">
         {SECCIONES.map((s) => (
           <a key={s.id} href={`#${s.id}`} className="shrink-0 rounded-full bg-white px-3.5 py-1.5 text-sm font-medium text-zinc-700 ring-1 ring-line hover:ring-zinc-400">
@@ -141,7 +142,7 @@ function Negocio() {
     setError(null);
     const tel = f.telefono.replace(/\D/g, "");
     if (tel && tel.length !== 10) return setError("El teléfono debe tener 10 dígitos.");
-    if (f.nombre.trim().length < 2) return setError("Escribe el nombre del taller.");
+    if (f.nombre.trim().length < 2) return setError(`Escribe el nombre del ${T.negocio}.`);
     setGuardando(true);
     const { error } = await supabase()
       .from("talleres")
@@ -160,11 +161,11 @@ function Negocio() {
   }
 
   return (
-    <Seccion id="negocio" titulo="Datos del negocio" descripcion="Lo que ven tus clientes en tu página.">
+    <Seccion id="negocio" titulo="Datos del negocio" descripcion={`Lo que ven tus ${T.clientes} en tu página.`}>
       <Tarjeta className="space-y-4 p-5">
         <SubirLogo />
         <div className="grid gap-4 sm:grid-cols-2">
-          <Campo etiqueta="Nombre del taller">
+          <Campo etiqueta={`Nombre del ${T.negocio}`}>
             <Entrada value={f.nombre} onChange={(e) => setF({ ...f, nombre: e.target.value })} />
           </Campo>
           <Campo etiqueta="Teléfono / WhatsApp">
@@ -267,11 +268,14 @@ function Capacidad() {
         <Tarjeta className="divide-y divide-line">
           <div className={fila}>
             <div>
-              <p className="font-medium">Bahías de trabajo</p>
-              <p className="text-sm text-muted">Autos que pueden quedarse en reparación a la vez.</p>
+              <p className="font-medium">{GIRO.funciones.bahias ? "Bahías de trabajo" : "Sillones dentales"}</p>
+              <p className="text-sm text-muted">
+                {GIRO.funciones.bahias ? "Autos que pueden quedarse en reparación a la vez." : "Pacientes que se pueden atender al mismo tiempo."}
+              </p>
             </div>
             <Numero valor={f.bahias_total} onCambio={(n) => setF({ ...f, bahias_total: n })} max={200} />
           </div>
+          {GIRO.funciones.cupoPorBloque && (
           <div className={fila}>
             <div>
               <p className="font-medium">Recepciones por bloque</p>
@@ -279,10 +283,13 @@ function Capacidad() {
             </div>
             <Numero valor={f.cupo_por_bloque} onCambio={(n) => setF({ ...f, cupo_por_bloque: n })} max={50} />
           </div>
+          )}
           <div className={fila}>
             <div>
-              <p className="font-medium">Duración del bloque</p>
-              <p className="text-sm text-muted">Cada cuánto se ofrece un horario de llegada.</p>
+              <p className="font-medium">{GIRO.funciones.bahias ? "Duración del bloque" : "Intervalo de horarios"}</p>
+              <p className="text-sm text-muted">
+                {GIRO.funciones.bahias ? "Cada cuánto se ofrece un horario de llegada." : "Cada cuánto puede empezar una cita (la duración la pone cada servicio)."}
+              </p>
             </div>
             <Selector value={f.intervalo_min} onChange={(e) => setF({ ...f, intervalo_min: Number(e.target.value) })} className="w-40">
               {[15, 20, 30, 45, 60, 90, 120].map((m) => (
@@ -347,7 +354,7 @@ function SeccionHorario() {
   }
 
   return (
-    <Seccion id="horario" titulo="Horario de atención" descripcion={`El último horario de llegada es ${taller.intervalo_min} minutos antes del cierre.`}>
+    <Seccion id="horario" titulo="Horario de atención" descripcion={GIRO.funciones.profesionales ? "Cada cita debe terminar antes del cierre, según la duración del servicio." : `El último horario de llegada es ${taller.intervalo_min} minutos antes del cierre.`}>
       {!dias ? (
         <Cargando />
       ) : (
@@ -387,6 +394,8 @@ function Bloqueos() {
       .from("bloqueos")
       .select("id,inicio,fin,motivo")
       .eq("taller_id", taller.id)
+      // En consultorios, las ausencias de cada profesional se ven en Profesionales.
+      .filter(GIRO.funciones.profesionales ? "profesional_id" : "id", GIRO.funciones.profesionales ? "is" : "not.is", null)
       .gte("fin", new Date().toISOString())
       .order("inicio")
       .then(({ data }) => setLista((data ?? []) as Bloqueo[]));

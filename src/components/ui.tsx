@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useState } from "rea
 import type { ButtonHTMLAttributes, HTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
 import { createPortal } from "react-dom";
 import { CheckCircle2, Loader2, X, AlertTriangle } from "lucide-react";
+import { GIRO } from "@/giros";
 
 export function cx(...c: (string | false | null | undefined)[]) {
   return c.filter(Boolean).join(" ");
@@ -319,6 +320,7 @@ export function EncabezadoPagina({ titulo, descripcion, acciones }: { titulo: Re
 }
 
 export function Logo({ className, claro }: { className?: string; claro?: boolean }) {
+  if (GIRO.id === "dental") return <LogoCitto className={className} claro={claro} giro="dental" color={GIRO.colorMarca} />;
   // Marca "Agenda confirmada": calendario con la palomita roja. `claro` = versión para fondos oscuros.
   const fondo = claro ? "#ffffff" : "#0a0a0b";
   const trazo = claro ? "#0a0a0b" : "#ffffff";
@@ -334,6 +336,36 @@ export function Logo({ className, claro }: { className?: string; claro?: boolean
       </svg>
       <span className="whitespace-nowrap text-[15px]">
         MYRAC <span className="font-normal opacity-60">Appointments</span>
+      </span>
+    </span>
+  );
+}
+
+/** Marca Citto (símbolo D, el calendario): hoja redondeada, dos argollas y el día apartado. */
+export function SimboloCitto({ trazo, punto, className }: { trazo: string; punto: string; className?: string }) {
+  return (
+    <svg viewBox="0 0 100 100" className={className} aria-hidden>
+      <rect x="12" y="20" width="76" height="68" rx="16" fill="none" stroke={trazo} strokeWidth="10" />
+      <line x1="34" y1="10" x2="34" y2="28" stroke={trazo} strokeWidth="10" strokeLinecap="round" />
+      <line x1="66" y1="10" x2="66" y2="28" stroke={trazo} strokeWidth="10" strokeLinecap="round" />
+      <circle cx="62" cy="60" r="10" fill={punto} />
+    </svg>
+  );
+}
+
+export function LogoCitto({ className, claro, giro, color }: { className?: string; claro?: boolean; giro?: string; color: string }) {
+  const tinta = claro ? "#FAF7F2" : "#1E2422";
+  return (
+    <span className={cx("inline-flex items-center gap-2 tracking-tight", className)}>
+      <SimboloCitto trazo={claro ? "#FAF7F2" : color} punto={claro ? "#7FC0C9" : color} className="size-7" />
+      <span className="whitespace-nowrap text-[17px] leading-none" style={{ color: tinta, letterSpacing: "-0.04em" }}>
+        <span className="font-semibold">citto</span>
+        {giro && (
+          <span className="font-normal" style={{ color: claro ? "#7FC0C9" : color }}>
+            {" "}
+            {giro}
+          </span>
+        )}
       </span>
     </span>
   );

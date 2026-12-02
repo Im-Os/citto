@@ -1,22 +1,24 @@
 import type { Metadata, Viewport } from "next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
+import "@fontsource-variable/plus-jakarta-sans";
 import "./globals.css";
+import { GIRO } from "@/giros";
 import { SCRIPT_TEMA, SeguirTema } from "@/components/tema";
 
 export const metadata: Metadata = {
   title: {
-    default: "MYRAC Appointments — Citas para talleres",
-    template: "%s · MYRAC Appointments",
+    default: `${GIRO.producto} — ${GIRO.lema}`,
+    template: `%s · ${GIRO.producto}`,
   },
-  description:
-    "Agenda en línea para talleres automotrices: tus clientes reservan en los horarios con espacio real y tú controlas citas y bahías desde cualquier dispositivo.",
-  applicationName: "MYRAC Appointments",
-  appleWebApp: { capable: true, title: "MYRAC Citas", statusBarStyle: "default" },
+  description: GIRO.descripcion,
+  applicationName: GIRO.producto,
+  appleWebApp: { capable: true, title: GIRO.productoCorto, statusBarStyle: "default" },
+  icons: { icon: `${GIRO.iconos}/icon.svg`, apple: `${GIRO.iconos}/apple-icon.png` },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0a0a0b",
+  themeColor: GIRO.colorTema,
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -24,7 +26,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es-MX" className={`${GeistSans.variable} ${GeistMono.variable} h-full antialiased`} suppressHydrationWarning>
+    <html lang="es-MX" data-giro={GIRO.id} className={`${GeistSans.variable} ${GeistMono.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />
       </head>

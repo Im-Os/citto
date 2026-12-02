@@ -1,6 +1,15 @@
-# MYRAC APPOINTMENTS
+# Citto (antes MYRAC APPOINTMENTS)
 
-Plataforma web de citas para talleres automotrices: el cliente ve los horarios con espacio real y el taller administra su agenda y sus bahías. Producto de MYRAC OS, diseñado para integrarse con él más adelante.
+Plataforma web de citas con **un solo código y una variante por giro**. Marca de OsCore.
+
+| Giro | Producto | Para quién | Variable |
+|---|---|---|---|
+| `auto` | MYRAC Appointments → Citto Auto (renombre pendiente) | Talleres automotrices: cupos de recepción y bahías | `NEXT_PUBLIC_GIRO=auto` (o vacía) |
+| `dental` | Citto Dental | Consultorios dentales: profesionales (Dr./Dra.), sillones y duración por servicio | `NEXT_PUBLIC_GIRO=dental` |
+
+- Todo lo que cambia entre giros (nombre, vocabulario, colores, funciones) vive en `src/giros/index.ts`.
+- Cada giro tiene su propia base de datos. Ver `supabase/giros/README.md`.
+- Cita dental: reserva un profesional y un sillón durante lo que dura el servicio. Página pública: tratamiento → profesional o sin preferencia → horario → datos + consentimiento de datos de salud.
 
 ## Stack
 - **Next.js 16** (App Router, TypeScript, Tailwind CSS 4): app web responsiva, instalable como PWA

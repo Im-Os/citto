@@ -2,6 +2,7 @@ import { supabaseAdmin } from "@/lib/servidor/supabase-admin";
 import { notificarTaller } from "@/lib/servidor/push";
 import { armarResumen, type CitaResumen } from "@/lib/resumen";
 import { hoyClave, sumarDias } from "@/lib/fechas";
+import { GIRO } from "@/giros";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -32,7 +33,7 @@ export async function GET(req: Request) {
     const hoy = hoyClave(t.zona_horaria);
     const { data: citas } = await db
       .from("citas")
-      .select("inicio,estado,cliente:clientes(nombre),vehiculo:vehiculos(marca,modelo),servicio:servicios(nombre)")
+      .select("inicio,estado,cliente:clientes(nombre),vehiculo:vehiculos(marca,modelo),servicio:servicios(nombre)" + (GIRO.funciones.profesionales ? ",profesional:profesionales(titulo,nombre)" : ""))
       .eq("taller_id", id)
       .gte("inicio", new Date(Date.now() - 36 * 3600e3).toISOString())
       .lte("inicio", new Date(`${sumarDias(hoy, 60)}T00:00:00Z`).toISOString())
