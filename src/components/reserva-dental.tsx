@@ -335,14 +335,15 @@ export function ReservaDental({ slug }: { slug: string }) {
               </div>
             </div>
             <Campo etiqueta="Motivo de la consulta (opcional)">
-              <Area value={f.notas} onChange={(e) => setF({ ...f, notas: e.target.value })} placeholder="Molestia, sensibilidad, revisión de rutina…" />
+              <Area value={f.notas} onChange={(e) => setF({ ...f, notas: e.target.value })} placeholder="Solo lo necesario: molestia, sensibilidad, revisión de rutina…" />
             </Campo>
 
             <label className="flex cursor-pointer items-start gap-3 rounded-xl bg-zinc-50 p-3.5 ring-1 ring-line">
               <input type="checkbox" checked={acepta} onChange={(e) => setAcepta(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-[var(--brand)]" />
               <span className="text-[13px] leading-relaxed text-zinc-700">
-                Autorizo que {LEGAL.responsable} ({LEGAL.marca}) trate mis datos personales y los datos de salud que comparta (motivo de consulta) solo
-                para agendar y atender mi cita en este consultorio y avisarme sobre ella, conforme al{" "}
+                Autorizo de forma expresa que {LEGAL.responsable} ({LEGAL.marca}) trate mis datos personales y mis datos de salud (tratamiento y
+                motivo de consulta) solo para agendar y atender mi cita en este consultorio y avisarme sobre ella. Si agendo por un menor de edad,
+                declaro ser su madre, padre o tutor. Conforme al{" "}
                 <Link href="/privacidad" target="_blank" className="font-medium text-brand underline underline-offset-2">
                   Aviso de privacidad
                 </Link>
