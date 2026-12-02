@@ -27,6 +27,7 @@ import { estiloMarca } from "@/lib/estados";
 import { supabase } from "@/lib/supabase";
 import { MANUAL_URL } from "@/lib/legal";
 import { CentroAvisos } from "@/components/centro-avisos";
+import { SelectorTema } from "@/components/tema";
 
 const NAV = [
   { href: "/panel", etiqueta: "Agenda", icono: CalendarDays },
@@ -197,6 +198,7 @@ function Lateral({ alNavegar }: { alNavegar?: () => void }) {
       </nav>
 
       <div className="border-t border-white/10 p-3">
+        <SelectorTema claro className="mb-2" />
         <div className="flex items-center gap-3 px-2 py-2">
           <span className="grid size-8 place-items-center rounded-full bg-white/10 text-xs font-semibold text-white">
             {String(nombre).slice(0, 1).toUpperCase()}
