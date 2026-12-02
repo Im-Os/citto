@@ -14,6 +14,10 @@ export async function GET(req: Request) {
   const secreto = process.env.CRON_SECRET?.trim();
   if (secreto && req.headers.get("authorization") !== `Bearer ${secreto}`) return new Response("no autorizado", { status: 401 });
 
+  // Solo en la tarde-noche (hora de México): si alguien llama la ruta a otra hora, no gasta el envío del día.
+  const horaMx = Number(new Intl.DateTimeFormat("en-US", { timeZone: "America/Mexico_City", hour: "numeric", hour12: false }).format(new Date()));
+  if (horaMx < 18 || horaMx > 22) return Response.json({ omitido: "fuera de horario" });
+
   const db = supabaseAdmin();
   const { data: ultima } = await db.from("tareas_programadas").select("ultima").eq("nombre", "resumen").maybeSingle();
   if (ultima && Date.now() - new Date(ultima.ultima).getTime() < 6 * 3600e3) return Response.json({ omitido: "ya corrió hace poco" });
