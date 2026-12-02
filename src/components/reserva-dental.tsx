@@ -276,7 +276,7 @@ export function ReservaDental({ slug }: { slug: string }) {
         <div className="aparecer">
           <h2 className="text-xl font-semibold tracking-tight">¿Cuándo te queda bien?</h2>
           <p className="mb-4 mt-1 text-sm text-muted">
-            Solo ves los horarios en los que {profesional ? nombreProfesional(profesional) : "algún profesional"} está libre
+            Solo ves los horarios en los que {profesional ? `${profesional.titulo === "Dra." ? "la" : "el"} ${nombreProfesional(profesional)}` : "algún profesional"} está libre
             {servicio.duracion_min ? ` durante ${duracionTexto(servicio.duracion_min)}` : ""}.
           </p>
           <Tarjeta className="p-4 sm:p-5">

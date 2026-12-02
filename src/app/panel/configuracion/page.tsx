@@ -175,7 +175,7 @@ function Negocio() {
         <Campo etiqueta="Dirección">
           <Entrada value={f.direccion} onChange={(e) => setF({ ...f, direccion: e.target.value })} placeholder="Calle, número, colonia, ciudad" />
         </Campo>
-        <Campo etiqueta="Descripción breve" ayuda="Una o dos líneas: especialidad, marcas que atiendes, garantía…">
+        <Campo etiqueta="Descripción breve" ayuda={GIRO.funciones.profesionales ? "Una o dos líneas: especialidades, tecnología, formas de pago…" : "Una o dos líneas: especialidad, marcas que atiendes, garantía…"}>
           <Area value={f.descripcion} maxLength={240} onChange={(e) => setF({ ...f, descripcion: e.target.value })} />
         </Campo>
         <div>
@@ -432,7 +432,7 @@ function Bloqueos() {
   }
 
   return (
-    <Seccion id="bloqueos" titulo="Días bloqueados" descripcion="Vacaciones, días festivos o inventario: en esos horarios no se ofrecen citas.">
+    <Seccion id="bloqueos" titulo="Días bloqueados" descripcion={GIRO.funciones.profesionales ? "Vacaciones o días festivos de todo el consultorio: en esos horarios no se ofrecen citas. Las ausencias de cada profesional van en Profesionales." : "Vacaciones, días festivos o inventario: en esos horarios no se ofrecen citas."}>
       <div className="space-y-4">
         <Tarjeta className="space-y-4 p-5">
           <div className="flex items-center gap-3">
