@@ -1,15 +1,15 @@
-// Service worker de MYRAC Appointments: solo recibe notificaciones (no guarda caché).
+// Service worker de Citto (todos los giros): solo recibe notificaciones (no guarda caché).
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 
 self.addEventListener("push", (e) => {
   let n = {};
-  try { n = e.data ? e.data.json() : {}; } catch { n = { titulo: "MYRAC Appointments", cuerpo: e.data ? e.data.text() : "" }; }
+  try { n = e.data ? e.data.json() : {}; } catch { n = { titulo: "Nueva notificación", cuerpo: e.data ? e.data.text() : "" }; }
   e.waitUntil(
-    self.registration.showNotification(n.titulo || "MYRAC Appointments", {
+    self.registration.showNotification(n.titulo || n.app || "Citas", {
       body: n.cuerpo || "",
-      icon: "/icon-192.png",
-      badge: "/icon-192.png",
+      icon: n.icono || "/icon-192.png",
+      badge: n.icono || "/icon-192.png",
       tag: n.etiqueta || undefined,
       data: { url: n.url || "/panel" },
     }),

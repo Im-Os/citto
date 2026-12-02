@@ -7,6 +7,7 @@ import type { FormEvent } from "react";
 import { Aviso, Boton, Campo, Entrada, Logo } from "@/components/ui";
 import { clienteRecuperacion, mensajeError, supabase } from "@/lib/supabase";
 import { LIMITE_PANEL_MIN, MAX_DIAS_SESION, marcarActividad } from "@/lib/sesion";
+import { GIRO, T } from "@/giros";
 
 export function FormularioAcceso({ modo }: { modo: "entrar" | "registro" }) {
   const router = useRouter();
@@ -78,7 +79,7 @@ export function FormularioAcceso({ modo }: { modo: "entrar" | "registro" }) {
         <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-10">
           <h1 className="text-[28px] font-semibold tracking-tight">{registro ? "Crea tu cuenta" : "Bienvenido de vuelta"}</h1>
           <p className="mt-1.5 text-[15px] text-muted">
-            {registro ? "30 días gratis. Sin tarjeta." : "Entra para ver la agenda de tu taller."}
+            {registro ? "30 días gratis. Sin tarjeta." : `Entra para ver la agenda de tu ${T.negocio}.`}
           </p>
 
           {!registro && motivo === "inactividad" && (
@@ -162,9 +163,9 @@ export function FormularioAcceso({ modo }: { modo: "entrar" | "registro" }) {
         <div className="absolute inset-0 bg-[radial-gradient(70%_60%_at_70%_20%,rgba(225,29,46,0.35),transparent_70%)]" />
         <div className="relative flex h-full flex-col justify-end p-12 text-white">
           <p className="max-w-md text-3xl font-semibold leading-tight tracking-tight">
-            La agenda llena, sin saturar el taller.
+            {GIRO.funciones.bahias ? "La agenda llena, sin saturar el taller." : "La agenda llena, sin empalmar a nadie."}
           </p>
-          <p className="mt-4 text-sm text-zinc-400">Cada cita respeta los cupos de recepción y las bahías que de verdad tienes.</p>
+          <p className="mt-4 text-sm text-zinc-400">{GIRO.funciones.bahias ? "Cada cita respeta los cupos de recepción y las bahías que de verdad tienes." : "Cada cita aparta al profesional y el sillón durante lo que dura el tratamiento."}</p>
           <div className="mt-10 grid grid-cols-7 gap-1.5">
             {[1, 1, 0, 1, 1, 0, 1].map((o, i) => (
               <div key={i} className={`h-10 rounded-xl ${o ? "bg-[#E11D2E]" : "bg-white/10"}`} />

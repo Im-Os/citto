@@ -7,6 +7,10 @@ import { Boton, Cargando, EncabezadoPagina, Entrada, Interruptor, Tarjeta, Vacio
 import { TIPO_SERVICIO } from "@/lib/estados";
 import { mensajeError, supabase } from "@/lib/supabase";
 import type { Categoria, Servicio, TipoServicio } from "@/lib/tipos";
+import { GIRO, duracionTexto } from "@/giros";
+
+const DURACIONES = [15, 20, 30, 45, 60, 75, 90, 120, 150, 180];
+const CAMPOS_SERVICIO = GIRO.funciones.profesionales ? "id,categoria_id,nombre,tipo,activo,orden,duracion_min" : "id,categoria_id,nombre,tipo,activo,orden";
 
 export default function Servicios() {
   const { taller, esDueno } = usePanel();
@@ -19,10 +23,10 @@ export default function Servicios() {
     const sb = supabase();
     const [c, s] = await Promise.all([
       sb.from("categorias_servicio").select("id,nombre,orden").eq("taller_id", taller.id).order("orden"),
-      sb.from("servicios").select("id,categoria_id,nombre,tipo,activo,orden").eq("taller_id", taller.id).order("orden"),
+      sb.from("servicios").select(CAMPOS_SERVICIO).eq("taller_id", taller.id).order("orden"),
     ]);
     setCategorias((c.data ?? []) as Categoria[]);
-    setServicios((s.data ?? []) as Servicio[]);
+    setServicios((s.data ?? []) as unknown as Servicio[]);
   }, [taller.id]);
 
   useEffect(() => {
@@ -40,7 +44,7 @@ export default function Servicios() {
 
   async function agregarServicio(categoriaId: string | null, nombre: string) {
     const orden = Math.max(0, ...servicios.filter((s) => s.categoria_id === categoriaId).map((s) => s.orden)) + 1;
-    const { error } = await supabase().from("servicios").insert({ taller_id: taller.id, categoria_id: categoriaId, nombre: nombre.trim(), tipo: "deja_auto", orden });
+    const { error } = await supabase().from("servicios").insert({ taller_id: taller.id, categoria_id: categoriaId, nombre: nombre.trim(), tipo: GIRO.funciones.tipoServicio ? "deja_auto" : "espera", orden });
     if (error) return avisar(mensajeError(error), "error");
     avisar("Servicio agregado");
     cargar();
@@ -94,6 +98,13 @@ export default function Servicios() {
         descripcion={`${activos} de ${servicios.length} servicios visibles en tu página. Desactiva los que no haces.`}
       />
 
+      {GIRO.funciones.profesionales && (
+        <Tarjeta className="mb-6 p-4 text-sm text-muted">
+          La <span className="font-medium text-zinc-900">duración</span> de cada servicio define cuánto tiempo se aparta al profesional y al sillón. Toca la
+          duración para cambiarla.
+        </Tarjeta>
+      )}
+      {GIRO.funciones.tipoServicio && (
       <Tarjeta className="mb-6 grid gap-3 p-4 text-sm sm:grid-cols-2">
         {(Object.keys(TIPO_SERVICIO) as TipoServicio[]).map((t) => (
           <div key={t} className="flex gap-3">
@@ -106,6 +117,7 @@ export default function Servicios() {
           </div>
         ))}
       </Tarjeta>
+      )}
 
       <div className="space-y-5">
         {grupos.map(({ cat, lista }) => (
@@ -123,7 +135,7 @@ export default function Servicios() {
       </div>
 
       <Tarjeta className="mt-6 flex flex-wrap items-center gap-2 p-4">
-        <Entrada value={nuevaCat} onChange={(e) => setNuevaCat(e.target.value)} placeholder="Nueva categoría (ej. Hojalatería)" className="max-w-xs" onKeyDown={(e) => e.key === "Enter" && agregarCategoria()} />
+        <Entrada value={nuevaCat} onChange={(e) => setNuevaCat(e.target.value)} placeholder={GIRO.funciones.profesionales ? "Nueva categoría (ej. Implantología)" : "Nueva categoría (ej. Hojalatería)"} className="max-w-xs" onKeyDown={(e) => e.key === "Enter" && agregarCategoria()} />
         <Boton variante="secundario" icono={<Plus className="size-4" />} onClick={agregarCategoria}>
           Agregar categoría
         </Boton>
@@ -258,6 +270,20 @@ function FilaServicio({ s, onActualizar, onEliminar }: { s: Servicio; onActualiz
           {s.nombre}
         </button>
       )}
+      {GIRO.funciones.profesionales ? (
+        <select
+          value={s.duracion_min ?? 30}
+          onChange={(e) => onActualizar(s.id, { duracion_min: Number(e.target.value) })}
+          aria-label={`Duración de ${s.nombre}`}
+          className="col-start-2 row-start-2 h-9 justify-self-start rounded-lg bg-zinc-100 px-2.5 text-xs font-medium text-zinc-800 sm:col-start-3 sm:row-start-1"
+        >
+          {[...new Set([...DURACIONES, s.duracion_min ?? 30])].sort((a, b) => a - b).map((d) => (
+            <option key={d} value={d}>
+              {duracionTexto(d)}
+            </option>
+          ))}
+        </select>
+      ) : (
       <div className="col-start-2 row-start-2 flex justify-self-start rounded-lg bg-zinc-100 p-0.5 text-xs font-medium sm:col-start-3 sm:row-start-1">
         {(Object.keys(TIPO_SERVICIO) as TipoServicio[]).map((t) => (
           <button
@@ -269,6 +295,7 @@ function FilaServicio({ s, onActualizar, onEliminar }: { s: Servicio; onActualiz
           </button>
         ))}
       </div>
+      )}
       <button onClick={() => onEliminar(s)} className="col-start-3 row-start-1 grid size-9 place-items-center rounded-lg sm:col-start-4 text-zinc-300 hover:bg-rose-50 hover:text-rose-600" aria-label="Eliminar servicio">
         <Trash2 className="size-4" />
       </button>

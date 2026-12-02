@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Ban, Car, Check, CheckCircle2, MessageCircle, Phone, Send, UserX, Warehouse, Globe, Store } from "lucide-react";
+import { Ban, Car, Check, CheckCircle2, DoorOpen, MessageCircle, Phone, Send, Sparkles, Stethoscope, UserRound, UserX, Warehouse, Globe, Store } from "lucide-react";
 import { avisarCliente, whatsappConfirmacion } from "@/lib/avisos";
 import { Aviso, Boton, Campo, Entrada, Insignia, Modal, cx, useAvisos } from "@/components/ui";
 import { usePanel } from "@/components/panel-contexto";
@@ -10,13 +10,26 @@ import { diaClave, enlaceWhatsApp, fechaLarga, hora, hoyClave, sumarDias, telefo
 import { mensajeError, supabase } from "@/lib/supabase";
 import type { CitaAgenda } from "@/lib/tipos";
 import { ResumenTestigos } from "@/components/testigos";
+import { GIRO, T, duracionTexto, may, nombreProfesional } from "@/giros";
 
-export const SELECT_CITA =
-  "id,inicio,estado,origen,notas,testigos,audio_path,creado_en,token_cliente,cliente:clientes(id,nombre,telefono,email),vehiculo:vehiculos(id,marca,modelo,anio,placas),servicio:servicios(id,nombre,tipo)";
+export const SELECT_CITA = GIRO.funciones.profesionales
+  ? "id,inicio,estado,origen,notas,testigos,audio_path,creado_en,token_cliente,duracion_min,primera_vez,cliente:clientes(id,nombre,telefono,email),vehiculo:vehiculos(id,marca,modelo,anio,placas),servicio:servicios(id,nombre,tipo),profesional:profesionales(id,titulo,nombre,color)"
+  : "id,inicio,estado,origen,notas,testigos,audio_path,creado_en,token_cliente,cliente:clientes(id,nombre,telefono,email),vehiculo:vehiculos(id,marca,modelo,anio,placas),servicio:servicios(id,nombre,tipo)";
 
 export function nombreVehiculo(v: CitaAgenda["vehiculo"]) {
   if (!v) return "Vehículo";
   return [v.marca, v.modelo, v.anio].filter(Boolean).join(" ");
+}
+
+/** Título de la cita en la agenda: el auto en talleres, el paciente en consultorios. */
+export function tituloCita(c: CitaAgenda) {
+  return GIRO.funciones.vehiculo ? nombreVehiculo(c.vehiculo) : (c.cliente?.nombre ?? may(T.cliente));
+}
+
+/** Segunda línea: servicio y, según el giro, el cliente o el profesional. */
+export function detalleCita(c: CitaAgenda) {
+  if (GIRO.funciones.profesionales) return [c.servicio?.nombre, nombreProfesional(c.profesional)].filter(Boolean).join(" · ");
+  return [c.servicio?.nombre, c.cliente?.nombre].filter(Boolean).join(" · ");
 }
 
 export function TarjetaCita({ cita, onAbrir, compacta }: { cita: CitaAgenda; onAbrir: () => void; compacta?: boolean }) {
@@ -43,12 +56,12 @@ export function TarjetaCita({ cita, onAbrir, compacta }: { cita: CitaAgenda; onA
           )}
         </span>
         <span className={cx("mt-0.5 block break-words font-medium leading-snug text-zinc-900", compacta ? "text-[13px]" : "text-[15px]", apagada && "line-through")}>
-          {nombreVehiculo(cita.vehiculo)}
-          {cita.vehiculo?.placas && !compacta && <span className="ml-2 font-mono text-xs font-normal text-muted">{cita.vehiculo.placas}</span>}
+          {tituloCita(cita)}
+          {GIRO.funciones.vehiculo && cita.vehiculo?.placas && !compacta && <span className="ml-2 font-mono text-xs font-normal text-muted">{cita.vehiculo.placas}</span>}
+          {cita.primera_vez && !compacta && <span className="ml-2 text-xs font-medium text-brand">Primera vez</span>}
         </span>
         <span className={cx("block break-words leading-snug text-muted", compacta ? "text-xs" : "text-sm")}>
-          {cita.servicio?.nombre}
-          {!compacta && cita.cliente && ` · ${cita.cliente.nombre}`}
+          {compacta ? cita.servicio?.nombre : detalleCita(cita)}
         </span>
       </span>
     </button>
@@ -130,9 +143,20 @@ export function DetalleCita({ cita, onCerrar, onCambio }: { cita: CitaAgenda | n
                   Confirmar
                 </Boton>
               )}
-              <Boton tam="sm" icono={<Warehouse className="size-4" />} onClick={() => setRecibir(true)}>
-                Recibir auto
-              </Boton>
+              {GIRO.funciones.bahias ? (
+                <Boton tam="sm" icono={<Warehouse className="size-4" />} onClick={() => setRecibir(true)}>
+                  Recibir auto
+                </Boton>
+              ) : (
+                <Boton
+                  tam="sm"
+                  icono={<DoorOpen className="size-4" />}
+                  cargando={ocupado === "llegada"}
+                  onClick={() => accion("llegada", () => sb.rpc("registrar_llegada", { p_cita_id: cita.id }), `Llegada registrada`)}
+                >
+                  Llegó
+                </Boton>
+              )}
             </>
           ) : undefined
         }
@@ -144,25 +168,54 @@ export function DetalleCita({ cita, onCerrar, onCambio }: { cita: CitaAgenda | n
             </Insignia>
             <Insignia className="bg-zinc-50 text-zinc-600 ring-zinc-200">
               {cita.origen === "web" ? <Globe className="size-3" /> : <Store className="size-3" />}
-              {cita.origen === "web" ? "Reservó en línea" : "Agendada por el taller"}
+              {cita.origen === "web" ? "Reservó en línea" : `Agendada por el ${T.negocio}`}
             </Insignia>
+            {cita.primera_vez && (
+              <Insignia className="bg-zinc-50 text-zinc-600 ring-zinc-200">
+                <Sparkles className="size-3" /> Primera vez
+              </Insignia>
+            )}
+            {!!cita.duracion_min && GIRO.funciones.profesionales && (
+              <Insignia className="bg-zinc-50 text-zinc-600 ring-zinc-200">{duracionTexto(cita.duracion_min)}</Insignia>
+            )}
           </div>
 
-          <div className="flex items-start gap-3">
-            <div className="grid size-11 shrink-0 place-items-center rounded-xl bg-zinc-100 text-zinc-700">
-              <Car className="size-5" />
+          {GIRO.funciones.vehiculo ? (
+            <div className="flex items-start gap-3">
+              <div className="grid size-11 shrink-0 place-items-center rounded-xl bg-zinc-100 text-zinc-700">
+                <Car className="size-5" />
+              </div>
+              <div>
+                <p className="text-[17px] font-semibold">{nombreVehiculo(cita.vehiculo)}</p>
+                <p className="text-sm text-muted">
+                  {cita.vehiculo?.placas ? <span className="font-mono">{cita.vehiculo.placas}</span> : "Sin placas registradas"}
+                </p>
+              </div>
             </div>
-            <div>
-              <p className="text-[17px] font-semibold">{nombreVehiculo(cita.vehiculo)}</p>
-              <p className="text-sm text-muted">
-                {cita.vehiculo?.placas ? <span className="font-mono">{cita.vehiculo.placas}</span> : "Sin placas registradas"}
-              </p>
+          ) : (
+            <div className="flex items-start gap-3">
+              <div className="grid size-11 shrink-0 place-items-center rounded-xl bg-zinc-100 text-zinc-700">
+                <UserRound className="size-5" />
+              </div>
+              <div>
+                <p className="text-[17px] font-semibold">{cita.cliente?.nombre}</p>
+                <p className="text-sm text-muted">{may(T.cliente)}</p>
+              </div>
             </div>
-          </div>
+          )}
 
           <div className="rounded-2xl bg-zinc-50 p-4">
             <p className="text-xs font-medium uppercase tracking-wide text-muted">Servicio</p>
             <p className="mt-0.5 font-medium">{cita.servicio?.nombre}</p>
+            {GIRO.funciones.profesionales && (
+              <>
+                <p className="mt-3 text-xs font-medium uppercase tracking-wide text-muted">Atiende</p>
+                <p className="mt-0.5 flex items-center gap-2 font-medium">
+                  <Stethoscope className="size-4 text-brand" />
+                  {cita.profesional ? nombreProfesional(cita.profesional) : "Sin asignar"}
+                </p>
+              </>
+            )}
             {!!cita.testigos?.length && (
               <>
                 <p className="mb-1.5 mt-3 text-xs font-medium uppercase tracking-wide text-muted">Testigos encendidos</p>
@@ -172,14 +225,14 @@ export function DetalleCita({ cita, onCerrar, onCambio }: { cita: CitaAgenda | n
             {cita.audio_path && <AudioCita ruta={cita.audio_path} />}
             {cita.notas && (
               <>
-                <p className="mt-3 text-xs font-medium uppercase tracking-wide text-muted">Notas del cliente</p>
+                <p className="mt-3 text-xs font-medium uppercase tracking-wide text-muted">Notas del {T.cliente}</p>
                 <p className="mt-0.5 whitespace-pre-line text-[15px]">{cita.notas}</p>
               </>
             )}
           </div>
 
           <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-muted">Cliente</p>
+            <p className="text-xs font-medium uppercase tracking-wide text-muted">{may(T.cliente)}</p>
             <p className="mt-0.5 font-medium">{cita.cliente?.nombre}</p>
             <p className="text-sm text-muted">
               {telefonoBonito(tel)}
@@ -188,7 +241,7 @@ export function DetalleCita({ cita, onCerrar, onCambio }: { cita: CitaAgenda | n
             <div className="mt-3 flex flex-wrap gap-2">
               {cita.estado === "confirmada" && (
                 <a
-                  href={whatsappConfirmacion({ telefono: tel, cliente: cita.cliente?.nombre, taller: taller.nombre, inicio: cita.inicio, tz, servicio: cita.servicio?.nombre, token: cita.token_cliente })}
+                  href={whatsappConfirmacion({ telefono: tel, cliente: cita.cliente?.nombre, taller: taller.nombre, inicio: cita.inicio, tz, servicio: cita.servicio?.nombre, profesional: nombreProfesional(cita.profesional) || null, token: cita.token_cliente })}
                   target="_blank"
                   className="inline-flex h-9 items-center gap-2 rounded-xl bg-emerald-600 px-3 text-sm font-medium text-white hover:bg-emerald-700"
                 >
@@ -247,7 +300,7 @@ export function AvisoConfirmada({ abierto, cita, onCerrar }: { abierto: boolean;
           {cita.cliente?.email ? " También le llega un correo automático." : ""}
         </p>
         <a
-          href={whatsappConfirmacion({ telefono: tel, cliente: cita.cliente?.nombre, taller: taller.nombre, inicio: cita.inicio, tz: taller.zona_horaria, servicio: cita.servicio?.nombre, token: cita.token_cliente })}
+          href={whatsappConfirmacion({ telefono: tel, cliente: cita.cliente?.nombre, taller: taller.nombre, inicio: cita.inicio, tz: taller.zona_horaria, servicio: cita.servicio?.nombre, profesional: nombreProfesional(cita.profesional) || null, token: cita.token_cliente })}
           target="_blank"
           onClick={() => setTimeout(onCerrar, 300)}
           className="mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 text-[15px] font-semibold text-white hover:bg-emerald-700"

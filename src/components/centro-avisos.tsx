@@ -8,6 +8,7 @@ import { enlaceWhatsApp, hoyClave, sumarDias } from "@/lib/fechas";
 import { supabase } from "@/lib/supabase";
 import { VAPID_PUBLICA } from "@/lib/push-publico";
 import { armarResumen, type CitaResumen } from "@/lib/resumen";
+import { GIRO, T } from "@/giros";
 
 type EstadoPush = "cargando" | "no_soportado" | "ios_instalar" | "bloqueado" | "apagado" | "activo";
 
@@ -64,7 +65,7 @@ function useNotificaciones(tallerId: string) {
       await sub.unsubscribe();
       throw error;
     }
-    await reg.showNotification("Notificaciones activadas", { body: "Te avisaremos aquí cuando llegue una cita nueva.", icon: "/icon-192.png" });
+    await reg.showNotification("Notificaciones activadas", { body: "Te avisaremos aquí cuando llegue una cita nueva.", icon: `${GIRO.iconos}/icon-192.png` });
     await revisar();
   }
 
@@ -106,7 +107,7 @@ export function CentroAvisos({ variante }: { variante: "movil" | "lateral" }) {
     const hoy = hoyClave(tz);
     supabase()
       .from("citas")
-      .select("inicio,estado,cliente:clientes(nombre),vehiculo:vehiculos(marca,modelo),servicio:servicios(nombre)")
+      .select("inicio,estado,cliente:clientes(nombre),vehiculo:vehiculos(marca,modelo),servicio:servicios(nombre)" + (GIRO.funciones.profesionales ? ",profesional:profesionales(titulo,nombre)" : ""))
       .eq("taller_id", taller.id)
       .gte("inicio", new Date(Date.now() - 36 * 3600e3).toISOString())
       .lte("inicio", new Date(`${sumarDias(hoy, 60)}T12:00:00Z`).toISOString())
@@ -190,7 +191,7 @@ export function CentroAvisos({ variante }: { variante: "movil" | "lateral" }) {
             <h3 className="flex items-center gap-2 font-semibold">
               <MessageCircle className="size-4 text-emerald-600" /> Resumen del día por WhatsApp
             </h3>
-            <p className="mt-1 text-sm text-muted">Se abre WhatsApp con el resumen escrito, dirigido al número del taller (un chat contigo mismo). Solo toca enviar.</p>
+            <p className="mt-1 text-sm text-muted">Se abre WhatsApp con el resumen escrito, dirigido al número del {T.negocio} (un chat contigo mismo). Solo toca enviar.</p>
             {resumen ? (
               <>
                 <pre className="mt-3 max-h-56 overflow-auto whitespace-pre-wrap rounded-xl bg-zinc-50 p-3 font-sans text-sm ring-1 ring-line">{resumen.texto.replace(/\*/g, "")}</pre>
@@ -201,11 +202,11 @@ export function CentroAvisos({ variante }: { variante: "movil" | "lateral" }) {
                     rel="noreferrer"
                     className="mt-3 flex h-11 items-center justify-center gap-2 rounded-xl bg-emerald-600 text-sm font-semibold text-white hover:bg-emerald-700"
                   >
-                    <MessageCircle className="size-4" /> Enviar resumen al WhatsApp del taller
+                    <MessageCircle className="size-4" /> Enviar resumen al WhatsApp del {T.negocio}
                   </a>
                 ) : (
                   <Aviso tono="alerta" className="mt-3">
-                    Agrega el teléfono del taller en Configuración para enviarlo.
+                    Agrega el teléfono del {T.negocio} en Configuración para enviarlo.
                   </Aviso>
                 )}
               </>

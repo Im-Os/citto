@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Reserva } from "@/components/reserva";
+import { ReservaDental } from "@/components/reserva-dental";
+import { GIRO, T, may } from "@/giros";
 
 async function tallerPublico(slug: string): Promise<{ nombre: string; descripcion: string | null } | null> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -22,7 +24,7 @@ async function tallerPublico(slug: string): Promise<{ nombre: string; descripcio
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const t = await tallerPublico(slug);
-  if (!t) return { title: "Taller no encontrado" };
+  if (!t) return { title: `${may(T.negocio)} no encontrado` };
   return {
     title: { absolute: `Agenda tu cita · ${t.nombre}` },
     description: t.descripcion ?? `Reserva tu cita en ${t.nombre} en línea, en los horarios con espacio disponible.`,
@@ -31,5 +33,5 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function PaginaTaller({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  return <Reserva slug={slug} />;
+  return GIRO.id === "dental" ? <ReservaDental slug={slug} /> : <Reserva slug={slug} />;
 }

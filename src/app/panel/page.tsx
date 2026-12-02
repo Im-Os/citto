@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { CalendarPlus, Check, ChevronLeft, ChevronRight, Copy, PartyPopper, X, Clock, Warehouse, CalendarCheck2 } from "lucide-react";
+import { CalendarPlus, Check, ChevronLeft, ChevronRight, Copy, DoorOpen, PartyPopper, X, Clock, Warehouse, CalendarCheck2 } from "lucide-react";
+import { GIRO, T } from "@/giros";
 import { usePanel } from "@/components/panel-contexto";
-import { AvisoConfirmada, DetalleCita, SELECT_CITA, TarjetaCita, nombreVehiculo } from "@/components/citas";
+import { AvisoConfirmada, DetalleCita, SELECT_CITA, TarjetaCita, tituloCita } from "@/components/citas";
 import { avisarCliente } from "@/lib/avisos";
 import { Aviso, Boton, Cargando, Tarjeta, Vacio, cx, useAvisos } from "@/components/ui";
 import {
@@ -95,7 +96,9 @@ export default function Agenda() {
         .gte("inicio", new Date(Date.now() - 12 * 3600e3).toISOString())
         .order("inicio")
         .limit(20),
-      sb.from("estancias").select("id", { count: "exact", head: true }).eq("taller_id", taller.id).is("salida_real", null),
+      GIRO.funciones.bahias
+        ? sb.from("estancias").select("id", { count: "exact", head: true }).eq("taller_id", taller.id).is("salida_real", null)
+        : Promise.resolve({ count: 0 }),
     ]);
     if (r1.error) avisar(mensajeError(r1.error), "error");
     setCitas((r1.data ?? []) as unknown as CitaAgenda[]);
@@ -145,8 +148,8 @@ export default function Agenda() {
           <div className="flex flex-wrap items-center gap-4 bg-zinc-950 p-5 text-white">
             <PartyPopper className="size-7 text-brand" />
             <div className="min-w-0 flex-1">
-              <p className="font-semibold">¡Tu taller está listo!</p>
-              <p className="text-sm text-zinc-400">Comparte tu página de citas con tus clientes.</p>
+              <p className="font-semibold">¡Tu {T.negocio} está listo!</p>
+              <p className="text-sm text-zinc-400">Comparte tu página de citas con tus {T.clientes}.</p>
             </div>
             <button onClick={() => setBienvenida(false)} className="text-zinc-400 hover:text-white" aria-label="Cerrar">
               <X className="size-5" />
@@ -236,12 +239,16 @@ export default function Agenda() {
       <div className="mb-6 grid grid-cols-3 gap-3">
         <Indicador icono={<CalendarCheck2 className="size-4" />} titulo={vista === "dia" ? "Citas del día" : vista === "semana" ? "Citas de la semana" : "Citas del mes"} valor={citas ? activasDia.length : "–"} />
         <Indicador icono={<Clock className="size-4" />} titulo="Por confirmar" valor={pendientes.length} resaltar={pendientes.length > 0} />
-        <Indicador
-          icono={<Warehouse className="size-4" />}
-          titulo="Bahías ocupadas"
-          valor={`${ocupadas}/${taller.bahias_total}`}
-          href="/panel/bahias"
-        />
+        {GIRO.funciones.bahias ? (
+          <Indicador
+            icono={<Warehouse className="size-4" />}
+            titulo="Bahías ocupadas"
+            valor={`${ocupadas}/${taller.bahias_total}`}
+            href="/panel/bahias"
+          />
+        ) : (
+          <Indicador icono={<DoorOpen className="size-4" />} titulo="Ya llegaron" valor={citas ? citas.filter((c) => c.estado === "recibida").length : "–"} />
+        )}
       </div>
 
       {pendientes.length > 0 && (
@@ -254,10 +261,10 @@ export default function Agenda() {
               <li key={c.id} className="flex items-center gap-3 px-4 py-3">
                 <button onClick={() => setAbierta(c)} className="min-w-0 flex-1 text-left">
                   <p className="break-words text-[15px] font-medium leading-snug">
-                    {nombreVehiculo(c.vehiculo)} · <span className="font-normal text-muted">{c.servicio?.nombre}</span>
+                    {tituloCita(c)} · <span className="font-normal text-muted">{c.servicio?.nombre}</span>
                   </p>
                   <p className="text-sm text-muted">
-                    {mayus(fechaCorta(diaClave(c.inicio, tz)))}, {hora(c.inicio, tz)} · {c.cliente?.nombre}
+                    {mayus(fechaCorta(diaClave(c.inicio, tz)))}, {hora(c.inicio, tz)} · {GIRO.funciones.vehiculo ? c.cliente?.nombre : c.profesional ? `${c.profesional.titulo} ${c.profesional.nombre}` : ""}
                   </p>
                 </button>
                 <Boton tam="sm" variante="oscuro" icono={<Check className="size-4" />} onClick={() => confirmarRapido(c)}>
@@ -277,7 +284,7 @@ export default function Agenda() {
             <Vacio
               icono={<CalendarCheck2 className="size-6" />}
               titulo={dia < hoy ? "No hubo citas este día" : "Sin citas por ahora"}
-              texto={dia >= hoy ? "Cuando un cliente reserve en tu página aparecerá aquí al instante." : undefined}
+              texto={dia >= hoy ? `Cuando un ${T.cliente} reserve en tu página aparecerá aquí al instante.` : undefined}
               accion={
                 dia >= hoy && (
                   <Link href={`/panel/citas/nueva?dia=${dia}`} className="inline-flex h-10 items-center gap-2 rounded-xl bg-zinc-900 px-4 text-sm font-medium text-white">
@@ -484,7 +491,7 @@ function VistaMes({
                       c.estado === "pendiente" ? "bg-amber-50 text-amber-900" : c.estado === "recibida" ? "bg-emerald-50 text-emerald-900" : "bg-sky-50 text-sky-900",
                     )}
                   >
-                    {hora(c.inicio, tz)} · {nombreVehiculo(c.vehiculo)}
+                    {hora(c.inicio, tz)} · {tituloCita(c)}
                   </span>
                 ))}
                 {activas.length > 3 && <span className="block px-1.5 text-[11px] font-medium text-muted">+{activas.length - 3} más</span>}

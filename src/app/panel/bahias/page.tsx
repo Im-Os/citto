@@ -3,16 +3,22 @@
 import { useCallback, useEffect, useState } from "react";
 import { CalendarClock, CircleAlert, KeyRound, MessageCircle, MoveRight, Warehouse } from "lucide-react";
 import { usePanel } from "@/components/panel-contexto";
-import { Boton, Cargando, EncabezadoPagina, Insignia, Modal, Selector, Tarjeta, cx, useAvisos } from "@/components/ui";
+import { Boton, Cargando, EncabezadoPagina, Insignia, Modal, Selector, Tarjeta, Vacio, cx, useAvisos } from "@/components/ui";
 import { ESTADO_ESTANCIA } from "@/lib/estados";
 import { diaClave, enlaceWhatsApp, fechaCorta, hoyClave, sumarDias } from "@/lib/fechas";
 import { mensajeError, supabase } from "@/lib/supabase";
 import type { Estancia, EstadoEstancia } from "@/lib/tipos";
+import { GIRO } from "@/giros";
 
 const SELECT =
   "id,cita_id,bahia,ingreso,salida_estimada,salida_real,estado,notas,vehiculo:vehiculos(marca,modelo,anio,placas,cliente:clientes(nombre,telefono)),cita:citas(servicio:servicios(nombre))";
 
 export default function Bahias() {
+  if (!GIRO.funciones.bahias) return <Vacio titulo="Esta sección es para talleres" texto="En consultorios, la capacidad se maneja con profesionales y sillones." />;
+  return <TableroBahias />;
+}
+
+function TableroBahias() {
   const { taller } = usePanel();
   const avisar = useAvisos();
   const [lista, setLista] = useState<Estancia[] | null>(null);

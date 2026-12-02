@@ -1,6 +1,7 @@
 "use client";
 
 import { diaClave, enlaceWhatsApp, fechaLarga, hora } from "@/lib/fechas";
+import { GIRO } from "@/giros";
 
 /** Pide al servidor que mande el correo que corresponda al estado actual de la cita (si el cliente dejó correo). */
 export function avisarCliente(token: string | null | undefined) {
@@ -21,14 +22,17 @@ export function whatsappConfirmacion(o: {
   inicio: string;
   tz: string;
   servicio?: string | null;
+  /** Giro dental: "Dra. Ana Torres" */
+  profesional?: string | null;
   token: string;
 }) {
   const nombre = (o.cliente ?? "").split(" ")[0];
   const texto =
     `Hola ${nombre}, tu cita en ${o.taller} quedó *confirmada* ✅\n\n` +
     `📅 ${fechaLarga(diaClave(o.inicio, o.tz))}\n` +
-    `🕘 Llegada: ${hora(o.inicio, o.tz)}\n` +
-    (o.servicio ? `🔧 ${o.servicio}\n` : "") +
+    `🕘 ${GIRO.funciones.vehiculo ? "Llegada" : "Hora"}: ${hora(o.inicio, o.tz)}\n` +
+    (o.servicio ? `${GIRO.funciones.vehiculo ? "🔧" : "🦷"} ${o.servicio}\n` : "") +
+    (o.profesional ? `👩‍⚕️ ${o.profesional}\n` : "") +
     `\nAquí puedes ver, cambiar o cancelar tu cita:\n${window.location.origin}/cita/${o.token}`;
   return enlaceWhatsApp(o.telefono, texto);
 }

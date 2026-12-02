@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { use, useCallback, useEffect, useState } from "react";
-import { CalendarClock, CalendarPlus, Car, CheckCircle2, Clock, MessageCircle, Wrench, XCircle } from "lucide-react";
+import { CalendarClock, CalendarPlus, Car, CheckCircle2, Clock, DoorOpen, MessageCircle, Stethoscope, UserRound, Wrench, XCircle } from "lucide-react";
+import { GIRO, T, conProfesionalTexto, duracionTexto } from "@/giros";
 import { MarcoPublico } from "@/components/marco-publico";
 import { SelectorHorario } from "@/components/selector-horario";
 import { Aviso, Boton, Cargando, Modal, Tarjeta, Vacio, cx } from "@/components/ui";
@@ -22,19 +23,25 @@ type CitaToken = {
   zona_horaria: string;
   servicio_id: string;
   servicio_nombre: string;
-  vehiculo: string;
+  vehiculo: string | null;
   cliente_nombre: string;
+  /** Giro dental */
+  profesional_id?: string | null;
+  profesional?: string | null;
+  duracion_min?: number | null;
 };
 
 const ESTADOS: Record<EstadoCita, { titulo: string; texto: string; icono: typeof CheckCircle2; clase: string }> = {
   confirmada: { titulo: "Cita confirmada", texto: "Te esperamos. Llega unos minutos antes.", icono: CheckCircle2, clase: "bg-emerald-50 text-emerald-700" },
   pendiente: {
     titulo: "Cita solicitada",
-    texto: "Tu lugar está apartado. El taller confirmará tu cita en breve.",
+    texto: `Tu lugar está apartado. El ${T.negocio} confirmará tu cita en breve.`,
     icono: Clock,
     clase: "bg-amber-50 text-amber-700",
   },
-  recibida: { titulo: "Auto recibido", texto: "Tu auto ya está en el taller.", icono: Car, clase: "bg-sky-50 text-sky-700" },
+  recibida: GIRO.funciones.vehiculo
+    ? { titulo: "Auto recibido", texto: "Tu auto ya está en el taller.", icono: Car, clase: "bg-sky-50 text-sky-700" }
+    : { titulo: "Registramos tu llegada", texto: "Gracias por venir. En un momento te atienden.", icono: DoorOpen, clase: "bg-sky-50 text-sky-700" },
   cancelada: { titulo: "Cita cancelada", texto: "Esta cita fue cancelada.", icono: XCircle, clase: "bg-zinc-100 text-zinc-600" },
   no_asistio: { titulo: "Cita no atendida", texto: "No se registró tu llegada a esta cita.", icono: XCircle, clase: "bg-zinc-100 text-zinc-600" },
 };
@@ -82,9 +89,9 @@ export default function MiCita({ params }: { params: Promise<{ token: string }> 
   const e = ESTADOS[cita.estado];
   const Icono = e.icono;
   const activa = (cita.estado === "pendiente" || cita.estado === "confirmada") && new Date(cita.inicio) > new Date();
-  const fin = new Date(new Date(cita.inicio).getTime() + taller.intervalo_min * 60e3).toISOString();
+  const fin = new Date(new Date(cita.inicio).getTime() + (cita.duracion_min ?? taller.intervalo_min) * 60e3).toISOString();
   const titulo = `Cita en ${cita.taller_nombre}: ${cita.servicio_nombre}`;
-  const detalles = `${cita.vehiculo}. Para cancelar o cambiar: ${typeof window !== "undefined" ? window.location.href.split("?")[0] : ""}`;
+  const detalles = `${GIRO.funciones.vehiculo ? cita.vehiculo : [cita.servicio_nombre, conProfesionalTexto(cita.profesional)].filter(Boolean).join(" ")}. Para cancelar o cambiar: ${typeof window !== "undefined" ? window.location.href.split("?")[0] : ""}`;
   const google = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(titulo)}&dates=${fechaIcs(cita.inicio)}/${fechaIcs(fin)}&details=${encodeURIComponent(detalles)}&location=${encodeURIComponent(cita.taller_direccion ?? cita.taller_nombre)}`;
 
   function descargarIcs() {
@@ -142,7 +149,7 @@ export default function MiCita({ params }: { params: Promise<{ token: string }> 
     cargar();
   }
 
-  const mensajeTaller = `Hola, tengo una cita el ${fechaLarga(diaClave(cita.inicio, tz))} a las ${hora(cita.inicio, tz)} (${cita.vehiculo}).`;
+  const mensajeTaller = `Hola, tengo una cita el ${fechaLarga(diaClave(cita.inicio, tz))} a las ${hora(cita.inicio, tz)} (${GIRO.funciones.vehiculo ? cita.vehiculo : cita.cliente_nombre}).`;
 
   return (
     <MarcoPublico taller={taller}>
@@ -160,19 +167,32 @@ export default function MiCita({ params }: { params: Promise<{ token: string }> 
               <CalendarClock className="mt-0.5 size-5 text-brand" />
               <div>
                 <p className="text-lg font-semibold">{mayus(fechaLarga(diaClave(cita.inicio, tz)))}</p>
-                <p className="text-[15px] text-muted">Llegada a las {hora(cita.inicio, tz)}</p>
+                <p className="text-[15px] text-muted">
+                  {GIRO.funciones.vehiculo ? "Llegada" : "Cita"} a las {hora(cita.inicio, tz)}
+                  {cita.duracion_min ? ` · ${duracionTexto(cita.duracion_min)}` : ""}
+                </p>
               </div>
             </div>
             <div className="flex items-start gap-3">
-              <Wrench className="mt-0.5 size-5 text-brand" />
-              <p className="text-[15px]">{cita.servicio_nombre}</p>
-            </div>
-            <div className="flex items-start gap-3">
-              <Car className="mt-0.5 size-5 text-brand" />
+              {GIRO.funciones.vehiculo ? <Wrench className="mt-0.5 size-5 text-brand" /> : <Stethoscope className="mt-0.5 size-5 text-brand" />}
               <p className="text-[15px]">
-                {cita.vehiculo} <span className="text-muted">· {cita.cliente_nombre}</span>
+                {cita.servicio_nombre}
+                {cita.profesional && <span className="block text-muted">{conProfesionalTexto(cita.profesional).replace(/^c/, "C")}</span>}
               </p>
             </div>
+            {GIRO.funciones.vehiculo ? (
+              <div className="flex items-start gap-3">
+                <Car className="mt-0.5 size-5 text-brand" />
+                <p className="text-[15px]">
+                  {cita.vehiculo} <span className="text-muted">· {cita.cliente_nombre}</span>
+                </p>
+              </div>
+            ) : (
+              <div className="flex items-start gap-3">
+                <UserRound className="mt-0.5 size-5 text-brand" />
+                <p className="text-[15px]">{cita.cliente_nombre}</p>
+              </div>
+            )}
           </div>
           {activa && (
             <div className="grid grid-cols-2 gap-2 border-t border-line p-4">
@@ -204,7 +224,7 @@ export default function MiCita({ params }: { params: Promise<{ token: string }> 
               target="_blank"
               className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-emerald-600 text-[15px] font-semibold text-white hover:bg-emerald-700"
             >
-              <MessageCircle className="size-5" /> Escribir al taller
+              <MessageCircle className="size-5" /> Escribir al {T.negocio}
             </a>
           )}
           {activa && (
@@ -249,8 +269,9 @@ export default function MiCita({ params }: { params: Promise<{ token: string }> 
             valor={nuevoInicio}
             onElegir={setNuevoInicio}
             excluir={cita.inicio}
+            {...(GIRO.funciones.profesionales ? { profesionalId: cita.profesional_id ?? null } : {})}
           />
-          {!taller.confirmacion_automatica && <p className="mt-2 text-xs text-muted">El taller confirmará tu nuevo horario.</p>}
+          {!taller.confirmacion_automatica && <p className="mt-2 text-xs text-muted">El {T.negocio} confirmará tu nuevo horario.</p>}
         </div>
       </Modal>
     </MarcoPublico>

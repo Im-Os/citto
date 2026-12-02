@@ -3,17 +3,20 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
 import { LEGAL } from "@/lib/legal";
+import { GIRO, T } from "@/giros";
+
+const SALUD = GIRO.funciones.datosSensibles;
 
 export const metadata: Metadata = {
-  title: "Aviso de privacidad · MYRAC Appointments",
-  description: "Cómo tratamos tus datos personales al agendar una cita o usar MYRAC Appointments.",
+  title: `Aviso de privacidad · ${GIRO.producto}`,
+  description: `Cómo tratamos tus datos personales al agendar una cita o usar ${GIRO.producto}.`,
 };
 
 function Seccion({ n, titulo, children }: { n: number; titulo: string; children: ReactNode }) {
   return (
     <section className="scroll-mt-6" id={`s${n}`}>
       <h2 className="text-lg font-semibold tracking-tight">
-        <span className="mr-2 text-[#E11D2E]">{n}.</span>
+        <span className="mr-2" style={{ color: GIRO.colorMarca }}>{n}.</span>
         {titulo}
       </h2>
       <div className="mt-2 space-y-3 text-[15px] leading-relaxed text-zinc-700">{children}</div>
@@ -41,37 +44,54 @@ export default function Privacidad() {
           <ArrowLeft className="size-4" /> Volver
         </Link>
         <h1 className="mt-6 text-[30px] font-semibold tracking-tight">Aviso de privacidad</h1>
-        <p className="mt-1 text-sm text-muted">MYRAC Appointments · Última actualización: {LEGAL.actualizado}</p>
+        <p className="mt-1 text-sm text-muted">{GIRO.producto} · Última actualización: {LEGAL.actualizado}</p>
 
         <div className="mt-6 rounded-2xl bg-zinc-50 p-5 text-[15px] leading-relaxed text-zinc-700 ring-1 ring-zinc-200">
-          <strong className="text-zinc-900">En resumen:</strong> usamos tus datos solo para agendar y atender tu cita en el
-          taller que elegiste. No los vendemos, no los usamos para publicidad y puedes pedir que los corrijamos o borremos
+          <strong className="text-zinc-900">En resumen:</strong> usamos tus datos solo para agendar y atender tu cita en el{" "}
+          {T.negocio} que elegiste.{SALUD && " Los datos de salud que compartas solo los tratamos con tu autorización expresa."} No los vendemos, no los usamos para publicidad y puedes pedir que los corrijamos o borremos
           cuando quieras.
         </div>
 
         <div className="mt-8 space-y-8">
           <Seccion n={1} titulo="Quién es responsable de tus datos">
             <p>
-              <strong>{LEGAL.responsable}</strong>, quien opera la marca <strong>{LEGAL.marca}</strong> y la plataforma
-              MYRAC Appointments, con domicilio en {LEGAL.domicilio}, es responsable del tratamiento de tus datos personales,
+              <strong>{LEGAL.responsable}</strong>, quien opera la marca <strong>{LEGAL.marca}</strong> y la plataforma{" "}
+              {GIRO.producto}, con domicilio en {LEGAL.domicilio}, es responsable del tratamiento de tus datos personales,
               de acuerdo con la Ley Federal de Protección de Datos Personales en Posesión de los Particulares.
             </p>
           </Seccion>
 
           <Seccion n={2} titulo="Qué datos recabamos">
+            {SALUD ? (
+              <p>
+                <strong>Si agendas una cita:</strong> nombre del paciente, teléfono o WhatsApp, correo electrónico (opcional),
+                el tratamiento que eliges, el profesional, si es tu primera visita y el motivo de consulta que escribas.
+              </p>
+            ) : (
+              <p>
+                <strong>Si agendas una cita:</strong> nombre, teléfono o WhatsApp, correo electrónico (opcional), marca, modelo
+                y año de tu vehículo, placas (opcional) y lo que nos cuentes sobre la falla o el servicio.
+              </p>
+            )}
             <p>
-              <strong>Si agendas una cita:</strong> nombre, teléfono o WhatsApp, correo electrónico (opcional), marca, modelo
-              y año de tu vehículo, placas (opcional) y lo que nos cuentes sobre la falla o el servicio.
-            </p>
-            <p>
-              <strong>Si usas la plataforma como taller:</strong> nombre, correo y contraseña de acceso (la contraseña se
+              <strong>Si usas la plataforma como {T.negocio}:</strong> nombre, correo y contraseña de acceso (la contraseña se
               guarda cifrada; nadie puede verla), datos del negocio (nombre, teléfono, logo, horarios) y el historial de tu
               suscripción. Los pagos los procesa Mercado Pago: nosotros no recibimos ni guardamos números de tarjeta.
             </p>
-            <p>
-              <strong>No recabamos datos personales sensibles</strong> (salud, religión, origen étnico, preferencias
-              sexuales, entre otros).
-            </p>
+            {SALUD ? (
+              <p>
+                <strong>Datos sensibles:</strong> el tratamiento que eliges y el motivo de consulta pueden revelar información
+                sobre tu salud, que la ley considera un dato personal sensible. Por eso <strong>solo los tratamos con tu
+                consentimiento expreso</strong>, que das al marcar la casilla de autorización antes de agendar, y los
+                protegemos con medidas de seguridad reforzadas. No recabamos otros datos sensibles (religión, origen étnico,
+                preferencias sexuales, entre otros).
+              </p>
+            ) : (
+              <p>
+                <strong>No recabamos datos personales sensibles</strong> (salud, religión, origen étnico, preferencias
+                sexuales, entre otros).
+              </p>
+            )}
           </Seccion>
 
           <Seccion n={3} titulo="Para qué usamos tus datos">
@@ -79,9 +99,9 @@ export default function Privacidad() {
             <ul className="list-disc space-y-1 pl-5">
               <li>Registrar, confirmar, reprogramar o cancelar tu cita.</li>
               <li>Avisarte sobre tu cita por WhatsApp, teléfono o correo.</li>
-              <li>Que el taller identifique tu vehículo y prepare el servicio.</li>
-              <li>Llevar el historial de citas del taller.</li>
-              <li>Para talleres: dar acceso a la plataforma, cobrar la suscripción y dar soporte.</li>
+              <li>{SALUD ? "Que el consultorio prepare tu atención y asigne al profesional." : "Que el taller identifique tu vehículo y prepare el servicio."}</li>
+              <li>Llevar el historial de citas del {T.negocio}.</li>
+              <li>Para {T.negocios}: dar acceso a la plataforma, cobrar la suscripción y dar soporte.</li>
               <li>Proteger la plataforma contra abusos (por ejemplo, citas falsas).</li>
             </ul>
             <p>
@@ -92,12 +112,12 @@ export default function Privacidad() {
 
           <Seccion n={4} titulo="Con quién compartimos tus datos">
             <p>
-              Tus datos de la cita se comparten <strong>solo con el taller en el que agendaste</strong>, para que pueda
-              atenderte. El taller no puede ver datos de clientes de otros talleres.
+              Tus datos de la cita se comparten <strong>solo con el {T.negocio} en el que agendaste</strong>, para que pueda
+              atenderte. El {T.negocio} no puede ver datos de {T.clientes} de otros {T.negocios}.
             </p>
             <p>
               Para que la plataforma funcione nos apoyamos en proveedores que tratan los datos por nuestra cuenta y bajo
-              nuestras instrucciones: Supabase (base de datos), Vercel (servidores) y Mercado Pago (cobros a talleres).
+              nuestras instrucciones: Supabase (base de datos), Vercel (servidores) y Mercado Pago (cobros a {T.negocios}).
               Algunos de sus servidores están fuera de México (Estados Unidos). Fuera de estos casos, no transferimos tus
               datos a terceros, salvo que una ley o una autoridad competente lo exija.
             </p>
@@ -131,8 +151,8 @@ export default function Privacidad() {
 
           <Seccion n={7} titulo="Cookies y seguridad">
             <p>
-              Solo usamos las cookies indispensables para mantener abierta la sesión de los talleres. No usamos cookies de
-              publicidad ni de rastreo. Protegemos los datos con conexiones cifradas, acceso restringido por taller y
+              Solo usamos las cookies indispensables para mantener abierta la sesión de los {T.negocios}. No usamos cookies de
+              publicidad ni de rastreo. Protegemos los datos con conexiones cifradas, acceso restringido por {T.negocio} y
               verificación en dos pasos en las cuentas que administran la plataforma.
             </p>
           </Seccion>
@@ -140,7 +160,7 @@ export default function Privacidad() {
           <Seccion n={8} titulo="Cambios a este aviso">
             <p>
               Cualquier cambio se publicará en esta misma página ({" "}
-              <span className="font-mono text-sm">myrac-appointments.vercel.app/privacidad</span>), indicando la fecha de
+              <span className="font-mono text-sm">/privacidad</span> de este sitio), indicando la fecha de
               última actualización al inicio.
             </p>
           </Seccion>

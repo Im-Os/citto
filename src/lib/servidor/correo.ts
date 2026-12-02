@@ -1,4 +1,5 @@
 import "server-only";
+import { GIRO } from "@/giros";
 
 /** Envía un correo con Resend. Si no hay llave configurada, no hace nada (la app sigue funcionando). */
 export async function enviarCorreo(para: string, asunto: string, html: string): Promise<boolean> {
@@ -43,10 +44,10 @@ export function plantillaCita(o: {
 <p style="margin:0 0 6px;font-size:20px;font-weight:bold;color:#18181b">${esc(o.titulo)}</p>
 <p style="margin:0 0 18px;font-size:15px;color:#3f3f46">${esc(o.texto)}</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-${fila("Fecha", o.fecha)}${fila("Llegada", o.hora)}${fila("Servicio", o.servicio)}${fila("Vehículo", o.vehiculo)}${o.direccion ? fila("Dirección", o.direccion) : ""}
+${fila("Fecha", o.fecha)}${fila(GIRO.funciones.vehiculo ? "Llegada" : "Hora", o.hora)}${fila("Servicio", o.servicio)}${o.vehiculo ? fila(GIRO.funciones.vehiculo ? "Vehículo" : "Atiende", o.vehiculo) : ""}${o.direccion ? fila("Dirección", o.direccion) : ""}
 </table>
 <p style="margin:22px 0 0"><a href="${o.enlace}" style="display:inline-block;background:${o.color};color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 20px;border-radius:10px">Ver, cambiar o cancelar mi cita</a></p>
 </td></tr></table>
-<p style="font-size:12px;color:#a1a1aa;margin-top:14px">Citas con MYRAC Appointments</p>
+<p style="font-size:12px;color:#a1a1aa;margin-top:14px">Citas con ${GIRO.producto}</p>
 </td></tr></table></body></html>`;
 }

@@ -7,6 +7,7 @@ import { Aviso, Boton, Campo, Cargando, EncabezadoPagina, Entrada, Selector, Tar
 import { ROLES } from "@/lib/estados";
 import { mensajeError, supabase } from "@/lib/supabase";
 import type { Rol } from "@/lib/tipos";
+import { GIRO, T } from "@/giros";
 
 type Miembro = { auth_user_id: string; nombre: string; email: string; rol: Rol };
 
@@ -55,7 +56,7 @@ export default function Equipo() {
 
   return (
     <div className="max-w-3xl">
-      <EncabezadoPagina titulo="Equipo" descripcion="Quién puede ver la agenda y operar el taller." />
+      <EncabezadoPagina titulo="Equipo" descripcion={`Quién puede ver la agenda y operar el ${T.negocio}.`} />
 
       {esDueno && <InvitarConCodigo tallerId={taller.id} tallerNombre={taller.nombre} />}
 
@@ -177,7 +178,7 @@ function InvitarConCodigo({ tallerId, tallerNombre }: { tallerId: string; taller
 
   const origen = typeof window !== "undefined" ? window.location.origin : "";
   const mensaje = (c: Codigo) =>
-    `Hola, te invito al equipo de ${tallerNombre} en MYRAC Appointments como ${ROLES[c.rol].etiqueta.toLowerCase()}.\n\n` +
+    `Hola, te invito al equipo de ${tallerNombre} en ${GIRO.producto} como ${ROLES[c.rol].etiqueta.toLowerCase()}.\n\n` +
     `1. Crea tu cuenta aquí: ${origen}/registro\n` +
     `2. Elige "Tengo un código de acceso" y escribe:\n\n${c.codigo}\n\n` +
     `El código sirve una sola vez durante 7 días.`;

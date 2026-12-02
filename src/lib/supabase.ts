@@ -3,6 +3,7 @@
 import { createBrowserClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { T } from "@/giros";
 
 let client: SupabaseClient | null = null;
 
@@ -28,7 +29,7 @@ export function clienteRecuperacion(): SupabaseClient {
 }
 
 const MENSAJES: Record<string, string> = {
-  TALLER_NO_ENCONTRADO: "No encontramos este taller.",
+  TALLER_NO_ENCONTRADO: `No encontramos este ${T.negocio}.`,
   TELEFONO_INVALIDO: "El teléfono debe tener 10 dígitos.",
   DATOS_INCOMPLETOS: "Faltan datos obligatorios.",
   HORARIO_NO_DISPONIBLE: "Ese horario acaba de ocuparse. Elige otro, por favor.",
@@ -40,13 +41,16 @@ const MENSAJES: Record<string, string> = {
   SIN_PERMISO: "No tienes permiso para hacer esto.",
   SIN_SESION: "Tu sesión terminó. Vuelve a entrar.",
   SLUG_OCUPADO: "Esa dirección ya está en uso. Prueba otra.",
-  CODIGO_INVALIDO: "El código no es válido, ya se usó o ya venció. Pide uno nuevo al dueño del taller.",
+  CODIGO_INVALIDO: `El código no es válido, ya se usó o ya venció. Pide uno nuevo al dueño del ${T.negocio}.`,
   DEMASIADOS_CODIGOS: "Tienes 20 códigos sin usar. Cancela alguno antes de crear otro.",
   USUARIO_NO_REGISTRADO: "Esa persona aún no tiene cuenta. Pídele que se registre primero.",
-  ULTIMO_DUENO: "El taller necesita al menos un dueño.",
-  SERVICIO_INVALIDO: "Ese servicio no pertenece al taller.",
-  LIMITE_CITAS_CLIENTE: "Ya tienes 3 citas activas en este taller. Cancela una o llama al taller para agendar otra.",
-  LIMITE_CITAS_TALLER: "El taller recibió muchas solicitudes en poco tiempo. Intenta en unos minutos o llama al taller.",
+  ULTIMO_DUENO: `El ${T.negocio} necesita al menos un dueño.`,
+  SERVICIO_INVALIDO: `Ese servicio no pertenece al ${T.negocio}.`,
+  LIMITE_CITAS_CLIENTE: `Ya tienes 3 citas activas en este ${T.negocio}. Cancela una o llama al ${T.negocio} para agendar otra.`,
+  LIMITE_CITAS_TALLER: `El ${T.negocio} recibió muchas solicitudes en poco tiempo. Intenta en unos minutos o llama al ${T.negocio}.`,
+  CONSENTIMIENTO_REQUERIDO: "Para agendar necesitamos tu autorización para tratar tus datos de salud.",
+  PROFESIONAL_INVALIDO: "Ese profesional no pertenece al consultorio.",
+  PROFESIONAL_OCUPADO: "Ese profesional ya tiene una cita en ese horario.",
   estancias_bahia_unica: "Esa bahía ya está ocupada.",
   "Invalid login credentials": "Correo o contraseña incorrectos.",
   "User already registered": "Ya existe una cuenta con ese correo.",

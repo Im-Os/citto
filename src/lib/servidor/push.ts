@@ -2,6 +2,7 @@ import "server-only";
 import webpush from "web-push";
 import { supabaseAdmin } from "./supabase-admin";
 import { VAPID_PUBLICA } from "@/lib/push-publico";
+import { GIRO } from "@/giros";
 
 export type Notificacion = { titulo: string; cuerpo: string; url?: string; etiqueta?: string };
 
@@ -27,7 +28,7 @@ export async function notificarTaller(tallerId: string, n: Notificacion) {
   await Promise.all(
     (data ?? []).map(async (s) => {
       try {
-        await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify(n), { TTL: 12 * 3600, urgency: "high" });
+        await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify({ ...n, app: GIRO.producto, icono: `${GIRO.iconos}/icon-192.png` }), { TTL: 12 * 3600, urgency: "high" });
         enviadas++;
       } catch (e) {
         const code = (e as { statusCode?: number }).statusCode;

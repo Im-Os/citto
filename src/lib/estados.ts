@@ -1,12 +1,13 @@
 import type { EstadoCita, EstadoEstancia, Rol } from "./tipos";
 import type { CSSProperties } from "react";
+import { GIRO, T } from "@/giros";
 
 type Estilo = { etiqueta: string; clase: string; punto: string };
 
 export const ESTADO_CITA: Record<EstadoCita, Estilo> = {
   pendiente: { etiqueta: "Por confirmar", clase: "bg-amber-50 text-amber-800 ring-amber-200", punto: "bg-amber-500" },
   confirmada: { etiqueta: "Confirmada", clase: "bg-sky-50 text-sky-800 ring-sky-200", punto: "bg-sky-500" },
-  recibida: { etiqueta: "Recibida", clase: "bg-emerald-50 text-emerald-800 ring-emerald-200", punto: "bg-emerald-500" },
+  recibida: { etiqueta: GIRO.funciones.bahias ? "Recibida" : "Llegó", clase: "bg-emerald-50 text-emerald-800 ring-emerald-200", punto: "bg-emerald-500" },
   cancelada: { etiqueta: "Cancelada", clase: "bg-zinc-100 text-zinc-600 ring-zinc-200", punto: "bg-zinc-400" },
   no_asistio: { etiqueta: "No asistió", clase: "bg-rose-50 text-rose-700 ring-rose-200", punto: "bg-rose-500" },
 };
@@ -25,8 +26,8 @@ export const ESTADO_ESTANCIA: Record<EstadoEstancia, Estilo> = {
 
 export const ROLES: Record<Rol, { etiqueta: string; descripcion: string }> = {
   dueno: { etiqueta: "Dueño", descripcion: "Todo, incluida la configuración y el equipo" },
-  recepcion: { etiqueta: "Recepción", descripcion: "Agenda, citas y bahías" },
-  mecanico: { etiqueta: "Mecánico", descripcion: "Agenda, citas y bahías" },
+  recepcion: { etiqueta: "Recepción", descripcion: GIRO.funciones.bahias ? "Agenda, citas y bahías" : "Agenda y citas" },
+  mecanico: { etiqueta: T.rolOperativo, descripcion: GIRO.funciones.bahias ? "Agenda, citas y bahías" : "Agenda y citas" },
 };
 
 export const TIPO_SERVICIO = {
@@ -34,17 +35,7 @@ export const TIPO_SERVICIO = {
   espera: { etiqueta: "Mientras espera", descripcion: "Solo ocupa un lugar de recepción" },
 } as const;
 
-export const COLORES_MARCA = [
-  { nombre: "Rojo", valor: "#E11D2E" },
-  { nombre: "Naranja", valor: "#EA580C" },
-  { nombre: "Ámbar", valor: "#D97706" },
-  { nombre: "Verde", valor: "#16A34A" },
-  { nombre: "Turquesa", valor: "#0D9488" },
-  { nombre: "Azul", valor: "#2563EB" },
-  { nombre: "Índigo", valor: "#4F46E5" },
-  { nombre: "Violeta", valor: "#7C3AED" },
-  { nombre: "Grafito", valor: "#27272A" },
-];
+export const COLORES_MARCA = GIRO.coloresMarca;
 
 /** Texto legible (blanco o negro) sobre el color de marca. */
 export function tintaSobre(hex: string): string {
