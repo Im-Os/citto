@@ -34,7 +34,7 @@ const NAV = [
   { href: "/panel/bahias", etiqueta: "Bahías", icono: Warehouse },
   { href: "/panel/servicios", etiqueta: "Servicios", icono: Wrench, soloDueno: true },
   { href: "/panel/equipo", etiqueta: "Equipo", icono: Users },
-  { href: "/panel/configuracion", etiqueta: "Configuración", icono: Settings2, soloDueno: true },
+  { href: "/panel/configuracion", etiqueta: "Configuración", icono: Settings2 },
   { href: "/panel/suscripcion", etiqueta: "Suscripción", icono: CreditCard, soloDueno: true },
 ];
 
@@ -220,13 +220,10 @@ function Lateral({ alNavegar }: { alNavegar?: () => void }) {
 
 function BarraInferior() {
   const ruta = usePathname();
-  const { esDueno } = usePanel();
   const items = [
     { href: "/panel", etiqueta: "Agenda", icono: CalendarDays },
     { href: "/panel/bahias", etiqueta: "Bahías", icono: Warehouse },
-    esDueno
-      ? { href: "/panel/configuracion", etiqueta: "Ajustes", icono: Settings2 }
-      : { href: "/panel/equipo", etiqueta: "Equipo", icono: Users },
+    { href: "/panel/configuracion", etiqueta: "Ajustes", icono: Settings2 },
   ];
   return (
     <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
