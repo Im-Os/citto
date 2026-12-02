@@ -5,10 +5,10 @@ insert into planes (id, nombre, precio_mensual) values
   ('basico', 'Citas', 0),
   ('pro',    'Citas + operación', 0)
 on conflict (id) do nothing;
-update planes set nombre = 'Plus', precio_mensual = 299, moneda = 'MXN', frecuencia_meses = 1, activo = true where id = 'basico';
+update planes set nombre = 'Plus', precio_mensual = 449, moneda = 'MXN', frecuencia_meses = 1, activo = true where id = 'basico';
 update planes set activo = false where id = 'pro';
 insert into planes (id, nombre, precio_mensual, moneda, frecuencia_meses, activo)
-values ('plus_anual', 'Plus anual', 2990, 'MXN', 12, true)
+values ('plus_anual', 'Plus anual', 4490, 'MXN', 12, true)
 on conflict (id) do nothing;
 
 do $$
