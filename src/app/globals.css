@@ -1,15 +1,16 @@
 @import "tailwindcss";
 
 /*
-  Sistema de diseño MYRAC Appointments
-  - Base neutra (zinc) para que funcione con cualquier taller.
-  - Un solo color de acento (--brand) que cada taller personaliza; por defecto, rojo MYRAC.
+  Sistema de diseño Citto (identidad v0.3)
+  - Neutros cálidos compartidos por todos los giros: marfil, arena, piedra y tinta.
+  - Un color por giro (Citto Auto: rojo sangre de toro; Citto Dental: azul petróleo).
+  - Un solo color de acento (--brand) que cada negocio personaliza.
   - Colores de estado fijos y consistentes en toda la app.
 */
 :root {
-  --brand: #e11d2e;
+  --brand: #8a1c24;
   --brand-ink: #ffffff;
-  --bg: #f6f6f7;
+  --bg: #faf7f2;
   --surface: #ffffff;
   --ink: #18181b;
   --muted: #71717a;
@@ -28,12 +29,23 @@
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
-/* Citto Dental ------------------------------------------------------------------------------
-   Misma app, otra piel: neutros cálidos de Citto (marfil, arena, piedra, tinta) en lugar del gris
-   frío, acento azul petróleo y tipografía Plus Jakarta Sans. Se activa con <html data-giro="dental">.
-   Se reasigna la escala zinc completa para no tocar cada componente. */
+/* Piel Citto (todos los giros) --------------------------------------------------------------
+   Neutros cálidos de Citto (marfil, arena, piedra, tinta) en lugar del gris frío y tipografía
+   Plus Jakarta Sans. Se activa con <html data-giro="…">. Se reasigna la escala zinc completa para
+   no tocar cada componente. El color del giro va en --giro y --giro-claro. */
+html[data-giro="auto"] {
+  --brand: #8a1c24;
+  --giro: #8a1c24;
+  --giro-profundo: #6a141a;
+  --giro-claro: #e58a80;
+}
 html[data-giro="dental"] {
   --brand: #1d5c68;
+  --giro: #1d5c68;
+  --giro-profundo: #15444d;
+  --giro-claro: #7fc0c9;
+}
+html[data-giro] {
   --bg: #faf7f2;
   --surface: #ffffff;
   --ink: #1e2422;
@@ -52,11 +64,17 @@ html[data-giro="dental"] {
   --color-zinc-900: #1e2422;
   --color-zinc-950: #161b1a;
 }
-html[data-giro="dental"] body {
+html[data-giro] {
+  --giro-logo: var(--giro);
+}
+html[data-giro].oscuro {
+  --giro-logo: var(--giro-claro);
+}
+html[data-giro] body {
   font-family: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
   letter-spacing: -0.005em;
 }
-html[data-giro="dental"].oscuro {
+html[data-giro].oscuro {
   --bg: #121615;
   --surface: #1a1f1e;
   --line: #2b3230;
@@ -272,6 +290,20 @@ html.oscuro :is([class*="bg-zinc-950"], .tema-fijo, .bg-brand, [class*="bg-emera
   --ink: #18181b;
   --muted: #71717a;
   --line: #e4e4e7;
+}
+/* Zonas oscuras fijas en modo noche: conservan los neutros cálidos de Citto. */
+html[data-giro].oscuro :is([class*="bg-zinc-950"], .tema-fijo, .bg-brand, [class*="bg-emerald-500"], [class*="bg-emerald-600"], [class*="bg-amber-500"], [class*="bg-amber-600"], [class*="bg-rose-500"], [class*="bg-rose-600"], [class*="bg-sky-500"], [class*="bg-sky-600"], [class*="bg-red-500"], [class*="bg-red-600"], [class*="bg-violet-500"], [class*="bg-violet-600"]) {
+  --color-zinc-50: #f8f5ef;
+  --color-zinc-100: #f1ece3;
+  --color-zinc-200: #e6ded1;
+  --color-zinc-300: #d9cfbf;
+  --color-zinc-400: #a89f92;
+  --color-zinc-500: #857d72;
+  --color-zinc-600: #6b655c;
+  --color-zinc-700: #4a453e;
+  --color-zinc-800: #2f302c;
+  --color-zinc-900: #1e2422;
+  --color-zinc-950: #161b1a;
 }
 html.oscuro img {
   color-scheme: normal;

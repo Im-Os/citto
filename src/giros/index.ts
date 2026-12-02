@@ -15,6 +15,11 @@
 
 export type GiroId = "auto" | "dental";
 
+/** Precio con formato de México: 4490 → "$4,490". */
+export function pesos(n: number) {
+  return `$${n.toLocaleString("es-MX")}`;
+}
+
 type Vocabulario = {
   /** Sustantivo del negocio en singular, minúsculas: "taller", "consultorio". */
   negocio: string;
@@ -41,8 +46,12 @@ export type Giro = {
   lema: string;
   descripcion: string;
   t: Vocabulario;
-  /** Color de acento por defecto (los negocios eligen el suyo). */
+  /** Color del giro (identidad Citto v0.3) y acento por defecto de los negocios nuevos. */
   colorMarca: string;
+  /** Tono claro del giro: punto del símbolo sobre fondos oscuros y acentos en modo noche. */
+  colorClaro: string;
+  /** Precios públicos del plan Plus (MXN). El cobro real sale de la tabla `planes` de cada base. */
+  precios: { mensual: number; anual: number };
   /** Paleta de colores que ofrece la configuración del negocio. */
   coloresMarca: { nombre: string; valor: string }[];
   /** Color de la barra del navegador / PWA. */
@@ -82,9 +91,9 @@ const COLORES_GENERALES = [
 export const GIROS: Record<GiroId, Giro> = {
   auto: {
     id: "auto",
-    // Renombre a "Citto Auto" pendiente (fase 3 del plan): por ahora el piloto conserva su nombre.
-    producto: "MYRAC Appointments",
-    productoCorto: "MYRAC Citas",
+    // Antes "MYRAC Appointments" (renombre de la fase 3, 2-dic-2026). Las direcciones no cambian.
+    producto: "Citto Auto",
+    productoCorto: "Citto Auto",
     lema: "Citas para talleres",
     descripcion:
       "Agenda en línea para talleres automotrices: tus clientes reservan en los horarios con espacio real y tú controlas citas y bahías desde cualquier dispositivo.",
@@ -99,10 +108,16 @@ export const GIROS: Record<GiroId, Giro> = {
       preguntaServicio: "¿Qué necesita tu auto?",
       buscarServicio: "Buscar servicio (frenos, aceite, escáner…)",
     },
-    colorMarca: "#E11D2E",
-    coloresMarca: COLORES_GENERALES,
-    colorTema: "#0a0a0b",
-    iconos: "",
+    colorMarca: "#8A1C24",
+    colorClaro: "#E58A80",
+    precios: { mensual: 449, anual: 4490 },
+    coloresMarca: [
+      { nombre: "Rojo Citto", valor: "#8A1C24" },
+      { nombre: "Rojo profundo", valor: "#6A141A" },
+      ...COLORES_GENERALES,
+    ],
+    colorTema: "#FAF7F2",
+    iconos: "/giros/auto",
     funciones: {
       bahias: true,
       vehiculo: true,
@@ -132,6 +147,8 @@ export const GIROS: Record<GiroId, Giro> = {
       buscarServicio: "Buscar tratamiento (limpieza, resina, brackets…)",
     },
     colorMarca: "#1D5C68",
+    colorClaro: "#7FC0C9",
+    precios: { mensual: 449, anual: 4490 },
     coloresMarca: [
       { nombre: "Petróleo", valor: "#1D5C68" },
       { nombre: "Petróleo profundo", valor: "#15444D" },

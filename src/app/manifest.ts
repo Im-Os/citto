@@ -8,7 +8,7 @@ export default function manifest(): MetadataRoute.Manifest {
     description: GIRO.lema,
     start_url: "/panel",
     display: "standalone",
-    background_color: GIRO.id === "dental" ? "#FAF7F2" : "#f6f6f7",
+    background_color: "#FAF7F2",
     theme_color: GIRO.colorTema,
     lang: "es-MX",
     icons: [

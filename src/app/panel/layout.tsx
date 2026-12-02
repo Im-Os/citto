@@ -261,7 +261,7 @@ function EnlaceAdmin() {
   if (!admin) return null;
   return (
     <Link href="/admin" className="mt-2 flex items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] font-medium text-zinc-400 ring-1 ring-white/10 hover:bg-white/5 hover:text-zinc-100">
-      <ShieldCheck className="size-[18px] text-[#E11D2E]" />
+      <ShieldCheck className="size-[18px] text-[var(--giro-claro)]" />
       Admin plataforma
     </Link>
   );

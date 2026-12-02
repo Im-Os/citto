@@ -1,5 +1,6 @@
 "use client";
 
+import { GIRO } from "@/giros";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
@@ -177,7 +178,7 @@ function Admin() {
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-5 py-4">
           <div className="flex items-center gap-3">
             <Logo claro className="text-white" />
-            <span className="rounded-full bg-[#E11D2E] px-2.5 py-0.5 text-xs font-semibold">Admin plataforma</span>
+            <span className="rounded-full bg-[var(--giro)] px-2.5 py-0.5 text-xs font-semibold">Admin plataforma</span>
           </div>
           <div className="flex items-center gap-2 text-sm text-zinc-400">
             <span className="hidden sm:inline">{datos.yo.email}</span>
@@ -191,7 +192,7 @@ function Admin() {
       <main className="mx-auto max-w-7xl px-5 py-8">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-[28px] font-semibold tracking-tight">MYRAC Appointments</h1>
+            <h1 className="text-[28px] font-semibold tracking-tight">{GIRO.producto}</h1>
             <p className="text-[15px] text-muted">Talleres, suscripciones y actividad de la plataforma.</p>
           </div>
           <div className="flex gap-2">
@@ -382,7 +383,7 @@ function CodigoGenerado({ codigo }: { codigo: string }) {
   const avisar = useAvisos();
   return (
     <div className="flex items-center gap-2 rounded-xl bg-zinc-950 px-4 py-3 text-white">
-      <KeyRound className="size-4 text-[#E11D2E]" />
+      <KeyRound className="size-4 text-[var(--giro-claro)]" />
       <code className="flex-1 font-mono text-[15px] tracking-wider">{codigo}</code>
       <button
         onClick={() => {
@@ -611,7 +612,7 @@ function GestionTaller({ taller, lugares, onCerrar, onCambio }: { taller: Taller
                 </Boton>
                 <a
                   href={`https://wa.me/?text=${encodeURIComponent(
-                    `Hola, este es tu enlace para poner una contraseña nueva en MYRAC Appointments. Ábrelo desde tu celular; sirve una sola vez durante 1 hora:\n${enlaceClave}`,
+                    `Hola, este es tu enlace para poner una contraseña nueva en ${GIRO.producto}. Ábrelo desde tu celular; sirve una sola vez durante 1 hora:\n${enlaceClave}`,
                   )}`}
                   target="_blank"
                   rel="noopener"

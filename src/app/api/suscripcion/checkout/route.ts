@@ -1,3 +1,4 @@
+import { GIRO } from "@/giros";
 import { esDuenoDe, supabaseAdmin, usuarioDeLaPeticion } from "@/lib/servidor/supabase-admin";
 import { mp } from "@/lib/servidor/mercadopago";
 import type { Preapproval } from "@/lib/servidor/mercadopago";
@@ -43,7 +44,7 @@ export async function POST(req: Request) {
     const p = await mp<Preapproval>("/preapproval", {
       method: "POST",
       body: JSON.stringify({
-        reason: `MYRAC Appointments · ${plan.nombre} · ${taller.nombre}`,
+        reason: `${GIRO.producto} · ${plan.nombre} · ${taller.nombre}`,
         external_reference: referencia,
         payer_email: (payer_email || usuario.email || "").trim(),
         back_url: `${origen}/panel/suscripcion?mp=1`,

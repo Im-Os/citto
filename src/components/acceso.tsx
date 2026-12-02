@@ -160,7 +160,7 @@ export function FormularioAcceso({ modo }: { modo: "entrar" | "registro" }) {
       </div>
 
       <div className="relative hidden overflow-hidden bg-zinc-950 lg:block">
-        <div className="absolute inset-0 bg-[radial-gradient(70%_60%_at_70%_20%,rgba(225,29,46,0.35),transparent_70%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(70%_60%_at_70%_20%,color-mix(in_srgb,var(--giro)_55%,transparent),transparent_70%)]" />
         <div className="relative flex h-full flex-col justify-end p-12 text-white">
           <p className="max-w-md text-3xl font-semibold leading-tight tracking-tight">
             {GIRO.funciones.bahias ? "La agenda llena, sin saturar el taller." : "La agenda llena, sin empalmar a nadie."}
@@ -168,7 +168,7 @@ export function FormularioAcceso({ modo }: { modo: "entrar" | "registro" }) {
           <p className="mt-4 text-sm text-zinc-400">{GIRO.funciones.bahias ? "Cada cita respeta los cupos de recepción y las bahías que de verdad tienes." : "Cada cita aparta al profesional y el sillón durante lo que dura el tratamiento."}</p>
           <div className="mt-10 grid grid-cols-7 gap-1.5">
             {[1, 1, 0, 1, 1, 0, 1].map((o, i) => (
-              <div key={i} className={`h-10 rounded-xl ${o ? "bg-[#E11D2E]" : "bg-white/10"}`} />
+              <div key={i} className={`h-10 rounded-xl ${o ? "bg-[var(--giro)]" : "bg-white/10"}`} />
             ))}
           </div>
         </div>
