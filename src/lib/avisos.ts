@@ -32,7 +32,7 @@ export function whatsappConfirmacion(o: {
     `📅 ${fechaLarga(diaClave(o.inicio, o.tz))}\n` +
     `🕘 ${GIRO.funciones.vehiculo ? "Llegada" : "Hora"}: ${hora(o.inicio, o.tz)}\n` +
     (o.servicio ? `${GIRO.funciones.vehiculo ? "🔧" : "🦷"} ${o.servicio}\n` : "") +
-    (o.profesional ? `👩‍⚕️ ${o.profesional}\n` : "") +
+    (o.profesional ? `${o.profesional.startsWith("Dra.") ? "👩‍⚕️" : "👨‍⚕️"} ${o.profesional}\n` : "") +
     `\nAquí puedes ver, cambiar o cancelar tu cita:\n${window.location.origin}/cita/${o.token}`;
   return enlaceWhatsApp(o.telefono, texto);
 }

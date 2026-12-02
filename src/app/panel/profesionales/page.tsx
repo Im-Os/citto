@@ -220,7 +220,7 @@ function EditorProfesional({
       }
     }
     setGuardando(false);
-    avisar(profesional ? "Cambios guardados" : `${titulo} ${limpio} agregado${titulo === "Dra." ? "a" : ""}`);
+    avisar(profesional ? "Cambios guardados" : `${titulo} ${limpio} agregad${titulo === "Dra." ? "a" : "o"}`);
     onGuardado();
   }
 
