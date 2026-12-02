@@ -7,11 +7,10 @@ import { GIRO } from "@/giros";
 
 export const LEGAL = {
   responsable: "Oscar Aramis Valadez Ayala",
-  // Citto es marca de OsCore; el piloto de talleres conserva MYRAC OS hasta su renombre.
-  marca: GIRO.id === "auto" ? "MYRAC OS" : "OsCore",
+  // Citto es marca de OsCore (todos los giros).
+  marca: "OsCore",
   domicilio: "C. Vicente Segura 112, col. Ignacio Ramírez, Morelia, Michoacán, México",
-  // Talleres (piloto MYRAC) conserva el teléfono del taller hasta su renombre; Citto usa el de OsCore.
-  telefono: GIRO.id === "auto" ? "443 410 8475" : "443 379 7305",
+  telefono: "443 379 7305",
   /** Correo de OsCore para derechos ARCO y contacto. */
   correo: "contacto@oscore.com.mx",
   actualizado: "2 de diciembre de 2026",

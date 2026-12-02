@@ -207,7 +207,7 @@ export function InicioCitto() {
       <footer className="border-t border-line">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-6 text-sm text-zinc-500">
           <span>
-            © {new Date().getFullYear()} Citto · Un producto de <span className="font-medium text-zinc-700">OsCore</span>
+            © {new Date().getFullYear()} Citto by <span className="font-medium text-zinc-700">OsCore</span>
           </span>
           <span className="flex flex-wrap gap-4">
             <a href={MANUAL_URL} target="_blank" className="hover:text-zinc-900">
