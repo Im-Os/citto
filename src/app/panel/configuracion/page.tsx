@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import QRCode from "qrcode";
 import { CalendarOff, Copy, Download, ExternalLink, Hand, Plus, Trash2, Zap } from "lucide-react";
 import { usePanel } from "@/components/panel-contexto";
+import { SelectorTema } from "@/components/tema";
 import { SubirLogo } from "@/components/subir-logo";
 import { EditorHorario, editorAHorario, horarioAEditor, horarioValido } from "@/components/editor-horario";
 import type { DiaHorario } from "@/components/editor-horario";
@@ -15,6 +16,7 @@ import { mensajeError, supabase } from "@/lib/supabase";
 import type { Bloqueo, Horario } from "@/lib/tipos";
 
 const SECCIONES = [
+  { id: "apariencia", etiqueta: "Apariencia" },
   { id: "pagina", etiqueta: "Página de citas" },
   { id: "negocio", etiqueta: "Negocio" },
   { id: "capacidad", etiqueta: "Capacidad y reservas" },
@@ -24,7 +26,16 @@ const SECCIONES = [
 
 export default function Configuracion() {
   const { esDueno } = usePanel();
-  if (!esDueno) return <Vacio titulo="Solo el dueño puede cambiar la configuración" />;
+  if (!esDueno)
+    return (
+      <div>
+        <EncabezadoPagina titulo="Configuración" descripcion="Ajustes de este dispositivo." />
+        <div className="space-y-8">
+          <Apariencia />
+          <Aviso tono="info">Los datos del taller, el horario y la página de citas solo los puede cambiar el dueño.</Aviso>
+        </div>
+      </div>
+    );
   return (
     <div>
       <EncabezadoPagina titulo="Configuración" descripcion="Ajusta tu taller. Los cambios se reflejan al instante en tu página de citas." />
@@ -36,6 +47,7 @@ export default function Configuracion() {
         ))}
       </nav>
       <div className="space-y-8">
+        <Apariencia />
         <PaginaCitas />
         <Negocio />
         <Capacidad />
@@ -55,6 +67,17 @@ function Seccion({ id, titulo, descripcion, children }: { id: string; titulo: st
       </div>
       <div>{children}</div>
     </section>
+  );
+}
+
+/* Apariencia (modo noche) ---------------------------------------------------- */
+function Apariencia() {
+  return (
+    <Seccion id="apariencia" titulo="Apariencia" descripcion="Modo claro o noche. Se guarda en este dispositivo; «Auto» sigue el modo de tu celular o computadora.">
+      <Tarjeta className="p-5">
+        <SelectorTema className="max-w-sm [&_button]:py-2.5 [&_button]:text-sm" />
+      </Tarjeta>
+    </Seccion>
   );
 }
 
