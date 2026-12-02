@@ -8,3 +8,7 @@ Página general de Citto (marca de OsCore) que presenta la plataforma y enlaza a
 - Precio general (todas las versiones): Plus $449/mes o $4,490/año.
 - Contacto de OsCore para nuevos giros: WhatsApp y teléfono 443 379 7305, correo contacto@oscore.com.mx.
 - Enlaces a giros: Dental → citto-dental.vercel.app · Auto → myrac-appointments.vercel.app (cambiará a citto-auto en la fase 3).
+
+## Publicación
+- Proyecto de Vercel: `citto-oscore` (equipo MYRAC OS), Root Directory `web`, Framework Other. Se publica solo con cada merge a `main`.
+- Dirección: https://citto-oscore.vercel.app (citto.vercel.app pertenece a otra cuenta). Dominio final recomendado: `citto.oscore.com.mx`.
