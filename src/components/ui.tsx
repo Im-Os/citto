@@ -319,49 +319,35 @@ export function EncabezadoPagina({ titulo, descripcion, acciones }: { titulo: Re
   );
 }
 
+/** Logo del producto de esta publicación: "citto auto", "citto dental". `claro` = para fondos oscuros. */
 export function Logo({ className, claro }: { className?: string; claro?: boolean }) {
-  if (GIRO.id === "dental") return <LogoCitto className={className} claro={claro} giro="dental" color={GIRO.colorMarca} />;
-  // Marca "Agenda confirmada": calendario con la palomita roja. `claro` = versión para fondos oscuros.
-  const fondo = claro ? "#ffffff" : "#0a0a0b";
-  const trazo = claro ? "#0a0a0b" : "#ffffff";
-  return (
-    <span className={cx("inline-flex items-center gap-2 font-semibold tracking-tight", className)}>
-      <svg viewBox="0 0 512 512" className="size-7" aria-hidden>
-        <rect width="512" height="512" rx="116" fill={fondo} />
-        <rect x="112" y="146" width="288" height="250" rx="46" fill="none" stroke={trazo} strokeWidth="30" />
-        <path d="M112 222h288" stroke={trazo} strokeWidth="30" />
-        <rect x="170" y="104" width="32" height="84" rx="16" fill={trazo} />
-        <rect x="310" y="104" width="32" height="84" rx="16" fill={trazo} />
-        <path d="M190 306l46 44 88-90" fill="none" stroke="#e11d2e" strokeWidth="36" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-      <span className="whitespace-nowrap text-[15px]">
-        MYRAC <span className="font-normal opacity-60">Appointments</span>
-      </span>
-    </span>
-  );
+  return <LogoCitto className={className} claro={claro} giro={GIRO.id} color={GIRO.colorMarca} />;
 }
 
-/** Marca Citto (símbolo D, el calendario): hoja redondeada, dos argollas y el día apartado. */
+/** Marca Citto (símbolo D, el calendario): hoja redondeada, dos argollas y el día apartado.
+ *  Acepta colores CSS (incluidas variables) porque se pintan con `style`. */
 export function SimboloCitto({ trazo, punto, className }: { trazo: string; punto: string; className?: string }) {
+  const t = { stroke: trazo };
   return (
-    <svg viewBox="0 0 100 100" className={className} aria-hidden>
-      <rect x="12" y="20" width="76" height="68" rx="16" fill="none" stroke={trazo} strokeWidth="10" />
-      <line x1="34" y1="10" x2="34" y2="28" stroke={trazo} strokeWidth="10" strokeLinecap="round" />
-      <line x1="66" y1="10" x2="66" y2="28" stroke={trazo} strokeWidth="10" strokeLinecap="round" />
-      <circle cx="62" cy="60" r="10" fill={punto} />
+    <svg viewBox="0 0 100 100" className={className} aria-hidden fill="none" strokeWidth="10" strokeLinecap="round">
+      <rect x="12" y="20" width="76" height="68" rx="16" style={t} />
+      <line x1="34" y1="10" x2="34" y2="28" style={t} />
+      <line x1="66" y1="10" x2="66" y2="28" style={t} />
+      <circle cx="62" cy="60" r="10" stroke="none" style={{ fill: punto }} />
     </svg>
   );
 }
 
-export function LogoCitto({ className, claro, giro, color }: { className?: string; claro?: boolean; giro?: string; color: string }) {
-  const tinta = claro ? "#FAF7F2" : "#1E2422";
+/** Logotipo "citto" + nombre del giro. Sin `claro`, se adapta solo al modo noche (tinta → marfil, giro → tono claro). */
+export function LogoCitto({ className, claro, giro, color }: { className?: string; claro?: boolean; giro?: string; color?: string }) {
+  const acento = claro ? GIRO.colorClaro : `var(--giro-logo, ${color ?? GIRO.colorMarca})`;
   return (
     <span className={cx("inline-flex items-center gap-2 tracking-tight", className)}>
-      <SimboloCitto trazo={claro ? "#FAF7F2" : color} punto={claro ? "#7FC0C9" : color} className="size-7" />
-      <span className="whitespace-nowrap text-[17px] leading-none" style={{ color: tinta, letterSpacing: "-0.04em" }}>
+      <SimboloCitto trazo={claro ? "#FAF7F2" : acento} punto={acento} className="size-7" />
+      <span className="whitespace-nowrap text-[17px] leading-none" style={{ color: claro ? "#FAF7F2" : "var(--color-zinc-900)", letterSpacing: "-0.04em" }}>
         <span className="font-semibold">citto</span>
         {giro && (
-          <span className="font-normal" style={{ color: claro ? "#7FC0C9" : color }}>
+          <span className="font-normal" style={{ color: acento }}>
             {" "}
             {giro}
           </span>

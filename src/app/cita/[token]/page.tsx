@@ -98,7 +98,7 @@ export default function MiCita({ params }: { params: Promise<{ token: string }> 
     const ics = [
       "BEGIN:VCALENDAR",
       "VERSION:2.0",
-      "PRODID:-//MYRAC Appointments//ES",
+      `PRODID:-//${GIRO.producto}//ES`,
       "BEGIN:VEVENT",
       `UID:${cita!.cita_id}@myrac`,
       `DTSTAMP:${fechaIcs(new Date().toISOString())}`,
