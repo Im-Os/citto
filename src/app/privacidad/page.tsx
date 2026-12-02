@@ -8,7 +8,7 @@ import { GIRO, T } from "@/giros";
 const SALUD = GIRO.funciones.datosSensibles;
 
 export const metadata: Metadata = {
-  title: `Aviso de privacidad · ${GIRO.producto}`,
+  title: "Aviso de privacidad",
   description: `Cómo tratamos tus datos personales al agendar una cita o usar ${GIRO.producto}.`,
 };
 

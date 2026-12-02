@@ -28,6 +28,11 @@ export async function GET() {
       cache: "no-store",
     }).catch(() => null);
     estado.mercadopago_funciona = r?.ok ?? false;
+    if (r?.ok) {
+      // Las cuentas de prueba de Mercado Pago también usan llaves APP_USR-: se distinguen por la etiqueta test_user.
+      const u = (await r.json().catch(() => ({}))) as { tags?: string[] };
+      estado.mercadopago_cuenta = u.tags?.includes("test_user") ? "prueba" : "real";
+    }
   }
   return Response.json(estado);
 }
