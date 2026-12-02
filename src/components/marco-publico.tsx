@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SelectorTema } from "@/components/tema";
 import type { ReactNode } from "react";
 import { MapPin, MessageCircle, Phone } from "lucide-react";
 import { estiloMarca } from "@/lib/estados";
@@ -58,6 +59,7 @@ export function MarcoPublico({ taller, children }: { taller: TallerPublico; chil
         <Link href="/privacidad" className="hover:text-zinc-800">
           Aviso de privacidad
         </Link>
+        <SelectorTema className="mx-auto mt-4 w-56" />
       </footer>
     </div>
   );
