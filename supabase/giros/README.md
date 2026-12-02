@@ -23,6 +23,6 @@ Un solo código (este repositorio), **una base de datos de Supabase por giro**.
    - `SUPABASE_SECRET_KEY`, `MERCADOPAGO_ACCESS_TOKEN`, `VAPID_PRIVATE_KEY` (server)
 5. Probar `/demo-dental` (clínica de ejemplo).
 
-Precios: Citto Auto $449/mes o $4,490/año (`giros/auto/20261202000018…`); Citto Dental $299/mes o $2,990/año. El cobro sale de la tabla `planes` de cada base; los textos públicos, de `src/giros` (`precios`).
+Precios (todas las versiones): Plus $449/mes o $4,490/año — Auto `giros/auto/20261202000018…`, Dental `giros/dental/20261202000002_precio_449.sql`. El cobro sale de la tabla `planes` de cada base; los textos públicos, de `src/giros` (`precios`).
 
 Nota: la migración 0014 (categoría "Diagnóstico" de talleres) se aplicó directo en la base de talleres y no está en el repositorio; no afecta a dental.

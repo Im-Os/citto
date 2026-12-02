@@ -148,7 +148,7 @@ export const GIROS: Record<GiroId, Giro> = {
     },
     colorMarca: "#1D5C68",
     colorClaro: "#7FC0C9",
-    precios: { mensual: 299, anual: 2990 },
+    precios: { mensual: 449, anual: 4490 },
     coloresMarca: [
       { nombre: "Petróleo", valor: "#1D5C68" },
       { nombre: "Petróleo profundo", valor: "#15444D" },
