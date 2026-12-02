@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
 import { LEGAL } from "@/lib/legal";
 import { GIRO, T } from "@/giros";
+import { AvisoDental } from "@/components/aviso-dental";
 
 const SALUD = GIRO.funciones.datosSensibles;
 
@@ -46,6 +47,10 @@ export default function Privacidad() {
         <h1 className="mt-6 text-[30px] font-semibold tracking-tight">Aviso de privacidad</h1>
         <p className="mt-1 text-sm text-muted">{GIRO.producto} · Última actualización: {LEGAL.actualizado}</p>
 
+        {SALUD ? (
+          <AvisoDental contacto={contacto} />
+        ) : (
+          <>
         <div className="mt-6 rounded-2xl bg-zinc-50 p-5 text-[15px] leading-relaxed text-zinc-700 ring-1 ring-zinc-200">
           <strong className="text-zinc-900">En resumen:</strong> usamos tus datos solo para agendar y atender tu cita en el{" "}
           {T.negocio} que elegiste.{SALUD && " Los datos de salud que compartas solo los tratamos con tu autorización expresa."} No los vendemos, no los usamos para publicidad y puedes pedir que los corrijamos o borremos
@@ -165,6 +170,8 @@ export default function Privacidad() {
             </p>
           </Seccion>
         </div>
+          </>
+        )}
 
         <p className="mt-12 border-t border-zinc-100 pt-6 text-xs text-zinc-400">
           © {new Date().getFullYear()} {LEGAL.marca}
