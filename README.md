@@ -1,5 +1,12 @@
 # Citto (antes MYRAC APPOINTMENTS)
 
+Repositorio: `Im-Os/citto` (antes `Im-Os/myrac-appointments`; GitHub redirige la dirección vieja).
+
+| Giro | Sitio | Supabase | Vercel |
+|---|---|---|---|
+| Auto (piloto MYRAC) | https://myrac-appointments.vercel.app | `myrac-appointments` | `myrac-appointments` |
+| Dental | https://citto-dental.vercel.app | `citto-dental` | `citto-dental` |
+
 Plataforma web de citas con **un solo código y una variante por giro**. Marca de OsCore.
 
 | Giro | Producto | Para quién | Variable |
