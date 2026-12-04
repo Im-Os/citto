@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Manual de uso · Citto Auto</title>
+<meta name="description" content="Manual de uso de Citto Auto, la agenda en línea para talleres automotrices. Paso a paso: crear tu taller, recibir y confirmar citas, bahías, equipo y suscripción.">
+<meta name="theme-color" content="#FAF7F2">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/manuales/manual.css">
+</head>
+<body class="auto">
+
+<header>
+  <div class="contenedor barra">
+    <a href="/manuales/" class="marca" aria-label="Manuales de Citto">
+      <svg width="26" height="26" viewBox="0 0 100 100" aria-hidden="true"><rect x="12" y="20" width="76" height="68" rx="16" fill="none" stroke="#8A1C24" stroke-width="10"/><line x1="34" y1="10" x2="34" y2="28" stroke="#8A1C24" stroke-width="10" stroke-linecap="round"/><line x1="66" y1="10" x2="66" y2="28" stroke="#8A1C24" stroke-width="10" stroke-linecap="round"/><circle cx="62" cy="60" r="10" fill="#8A1C24"/></svg>
+      citto <span>auto</span>
+    </a>
+    <nav>
+      <a href="/manuales/" class="ocultar-cel">Manuales</a>
+      <a href="#ayuda" class="ocultar-cel">Ayuda</a>
+      <a href="https://myrac-appointments.vercel.app/panel" class="boton">Abrir mi panel</a>
+    </nav>
+  </div>
+</header>
+
+<div class="contenedor portada">
+  <span class="etiqueta">Manual de uso · Talleres</span>
+  <h1>Citto Auto, paso a paso</h1>
+  <p>Todo lo que necesitas para que tus clientes agenden en línea y tú lleves la agenda y las bahías de tu taller desde el celular o la computadora.</p>
+</div>
+
+<div class="contenedor cuerpo">
+  <aside class="indice" aria-label="Temas">
+    <strong>Temas</strong>
+    <ol>
+      <li><a href="#que-es">Qué es y quién lo usa</a></li>
+      <li><a href="#cuenta">Crear tu cuenta y tu taller</a></li>
+      <li><a href="#panel">Conoce el panel</a></li>
+      <li><a href="#compartir">Compartir tu página de citas</a></li>
+      <li><a href="#cliente">Cómo agenda tu cliente</a></li>
+      <li><a href="#agenda">Leer la agenda</a></li>
+      <li><a href="#confirmar">Confirmar y avisar al cliente</a></li>
+      <li><a href="#nueva">Agendar una cita tú mismo</a></li>
+      <li><a href="#recibir">Recibir un auto</a></li>
+      <li><a href="#bahias">Tablero de bahías</a></li>
+      <li><a href="#cancelar">Cancelar o “no asistió”</a></li>
+      <li><a href="#servicios">Servicios</a></li>
+      <li><a href="#equipo">Equipo y permisos</a></li>
+      <li><a href="#configuracion">Configuración del taller</a></li>
+      <li><a href="#avisos">Notificaciones y resumen del día</a></li>
+      <li><a href="#suscripcion">Suscripción y pagos</a></li>
+      <li><a href="#rutina">Rutina recomendada</a></li>
+      <li><a href="#preguntas">Preguntas frecuentes</a></li>
+      <li><a href="#ayuda">Ayuda y privacidad</a></li>
+    </ol>
+  </aside>
+
+  <main>
+    <section class="tema" id="que-es">
+      <div class="num">Tema 1</div>
+      <h2>Qué es y quién lo usa</h2>
+      <p class="intro">Citto Auto es la agenda en línea de tu taller. Tus clientes apartan su cita desde el celular y tú la ves al instante en tu panel.</p>
+      <div class="tabla"><table>
+        <tr><th>Parte</th><th>Quién la usa</th><th>Para qué</th></tr>
+        <tr><td>Página de citas</td><td>Tus clientes. No necesitan cuenta ni descargar nada.</td><td>Elegir servicio, día y hora, y dejar sus datos y los de su auto. Ejemplo de dirección: <em>myrac-appointments.vercel.app/tu-taller</em></td></tr>
+        <tr><td>Panel del taller</td><td>Tú y tu equipo, cada quien con su propia cuenta.</td><td>Ver la agenda, confirmar citas, recibir autos, controlar bahías y ajustar el taller.</td></tr>
+      </table></div>
+      <h3>Los tres tipos de usuario</h3>
+      <div class="tabla"><table>
+        <tr><th>Rol</th><th>Puede</th></tr>
+        <tr><td>Dueño</td><td>Todo: agenda, bahías, servicios, equipo, configuración y suscripción.</td></tr>
+        <tr><td>Recepción</td><td>Agenda, citas y bahías. No cambia la configuración ni los pagos.</td></tr>
+        <tr><td>Mecánico</td><td>Agenda, citas y bahías. No cambia la configuración ni los pagos.</td></tr>
+      </table></div>
+      <div class="nota consejo">Funciona en cualquier celular, tableta o computadora con internet y un navegador (Chrome, Safari o Edge). Si quieres, puedes instalarlo como app en tu pantalla de inicio.</div>
+    </section>
+
+    <section class="tema" id="cuenta">
+      <div class="num">Tema 2</div>
+      <h2>Crear tu cuenta y tu taller</h2>
+      <p class="intro">Toma unos 5 minutos. Al terminar tienes <strong>30 días de prueba gratis</strong>, sin tarjeta.</p>
+      <h3>Paso A · Crea tu cuenta</h3>
+      <ol class="pasos">
+        <li>Entra a <strong>myrac-appointments.vercel.app/registro</strong>.</li>
+        <li>Escribe tu nombre, tu correo y una contraseña de al menos 8 caracteres. Usa una que no uses en otro lado.</li>
+        <li>Toca <span class="btn-app">Crear cuenta</span>. Entras directo, sin confirmar correo.</li>
+      </ol>
+      <h3>Paso B · Prepara tu taller</h3>
+      <p>La app te pregunta cómo quieres empezar:</p>
+      <ul>
+        <li><strong>Registrar mi taller:</strong> lo configuras tú desde cero (lo más común).</li>
+        <li><strong>Tengo un código de acceso:</strong> tu taller ya fue cargado por nosotros o eres parte del equipo de un taller. Escribe el código tal como te lo dieron. Cada código sirve una sola vez.</li>
+      </ul>
+      <p>Si elegiste <strong>Registrar mi taller</strong>, llena:</p>
+      <ol class="pasos">
+        <li><strong>Nombre del taller.</strong> Así lo verán tus clientes.</li>
+        <li><strong>Dirección de tu página.</strong> Es la parte final del enlace que compartirás, por ejemplo <em>taller-lopez</em>. Solo minúsculas, números y guiones. Elígela bien: es tu enlace para siempre.</li>
+        <li><strong>Teléfono / WhatsApp</strong> (opcional, pero recomendado): aparece en tu página para que te contacten.</li>
+        <li><strong>Capacidad y horario.</strong> Con esto la app calcula qué horarios ofrecer (ver tabla).</li>
+        <li><strong>Cómo confirmar las citas.</strong> Al principio te recomendamos <em>Confirmo yo cada cita</em>. Lo cambias cuando quieras.</li>
+      </ol>
+      <div class="tabla"><table>
+        <tr><th>Dato</th><th>Qué significa</th><th>Ejemplo</th></tr>
+        <tr><td>Bahías de trabajo</td><td>Lugares donde un auto puede quedarse en reparación al mismo tiempo.</td><td>7</td></tr>
+        <tr><td>Recepciones por bloque</td><td>Cuántos clientes pueden llegar en el mismo horario sin que se te junten en recepción.</td><td>3</td></tr>
+        <tr><td>Duración del bloque</td><td>Cada cuánto se ofrece una hora de llegada.</td><td>30 min → 9:00, 9:30, 10:00…</td></tr>
+        <tr><td>Horario de atención</td><td>Días y horas en que recibes autos.</td><td>L–V 9:00–18:00, S 9:00–14:00</td></tr>
+      </table></div>
+      <div class="nota">Tu taller se crea con un catálogo de servicios comunes (diagnóstico, aceite, frenos, suspensión, eléctrico…). En <a href="#servicios">Servicios</a> apagas los que no haces y agregas los tuyos.</div>
+    </section>
+
+    <section class="tema" id="panel">
+      <div class="num">Tema 3</div>
+      <h2>Conoce el panel</h2>
+      <p class="intro">El panel es donde trabajas todos los días. En computadora el menú está a la izquierda; en celular, abajo.</p>
+      <div class="tabla"><table>
+        <tr><th>Menú</th><th>Para qué sirve</th></tr>
+        <tr><td>+ Nueva cita</td><td>Agendar a alguien que te llamó o que llegó sin cita.</td></tr>
+        <tr><td>Agenda</td><td>Las citas del día, de la semana o del mes.</td></tr>
+        <tr><td>Bahías</td><td>Qué auto está en cada bahía, en qué etapa va y cuándo se entrega.</td></tr>
+        <tr><td>Servicios</td><td>Lo que tus clientes pueden elegir en tu página. (Solo dueño)</td></tr>
+        <tr><td>Equipo</td><td>Quién más usa el panel y con qué permisos.</td></tr>
+        <tr><td>Configuración</td><td>Datos del taller, logo, color, capacidad, horario, días bloqueados y apariencia (modo claro o noche).</td></tr>
+        <tr><td>Suscripción</td><td>Tu plan y tus pagos. (Solo dueño)</td></tr>
+        <tr><td>Campana</td><td>Notificaciones de citas nuevas y el resumen del día por WhatsApp (<a href="#avisos">Tema 15</a>).</td></tr>
+        <tr><td>Mi página de citas</td><td>Abre tu página tal como la ven tus clientes.</td></tr>
+        <tr><td>Manual de uso</td><td>Este manual.</td></tr>
+      </table></div>
+      <div class="nota consejo">Si tienes más de un taller, arriba del menú aparece el nombre del taller: tócalo para cambiar de uno a otro.</div>
+    </section>
+
+    <section class="tema" id="compartir">
+      <div class="num">Tema 4</div>
+      <h2>Compartir tu página de citas</h2>
+      <p class="intro">Entre más gente tenga tu enlace, más citas recibes sin contestar el teléfono.</p>
+      <ol class="pasos">
+        <li>Ve a <span class="btn-app">Configuración</span> → <strong>Tu página de citas</strong>.</li>
+        <li>Toca <span class="btn-app">Copiar enlace</span>. Verás el aviso “Enlace copiado”.</li>
+        <li>Pégalo donde te buscan tus clientes (lista abajo).</li>
+        <li>Toca <span class="btn-app">Descargar QR</span> para imprimir el código y ponerlo en el mostrador. Al escanearlo con la cámara se abre tu página.</li>
+      </ol>
+      <h3>Dónde ponerlo</h3>
+      <ul>
+        <li><strong>WhatsApp Business:</strong> en tu perfil (sitio web) y en la respuesta automática.</li>
+        <li><strong>Google Maps:</strong> en tu ficha de Google, en “Citas” o “Sitio web”.</li>
+        <li><strong>Facebook e Instagram:</strong> en el botón de contacto y en la biografía.</li>
+        <li><strong>Mostrador:</strong> el QR impreso, con el texto “Agenda tu próxima cita aquí”.</li>
+      </ul>
+    </section>
+
+    <section class="tema" id="cliente">
+      <div class="num">Tema 5</div>
+      <h2>Cómo agenda tu cliente</h2>
+      <p class="intro">Conocer lo que ve tu cliente te ayuda a explicarle por teléfono. Son tres pasos y no necesita cuenta.</p>
+      <ol class="pasos">
+        <li><strong>Servicio.</strong> Lo busca o lo elige por categoría.</li>
+        <li><strong>Fecha y hora.</strong> Solo aparecen horarios con espacio real. Los horarios llenos, los días bloqueados y lo que está fuera de tu horario no aparecen.</li>
+        <li><strong>Sus datos.</strong> Nombre, teléfono de 10 dígitos, correo (opcional), marca, modelo, año, placas (opcional) y notas sobre la falla. También puede <strong>marcar los testigos encendidos</strong> del tablero y <strong>grabar el ruido</strong> con el micrófono del celular. Toca <span class="btn-app">Solicitar cita</span> (o <span class="btn-app">Confirmar cita</span> si tienes confirmación automática).</li>
+      </ol>
+      <p>Al terminar, el cliente ve la página de su cita. Ahí puede:</p>
+      <ul>
+        <li>Ver si está <strong>Solicitada</strong> o <strong>Confirmada</strong>.</li>
+        <li>Agregarla a su calendario.</li>
+        <li><strong>Cambiar horario</strong> o <strong>Cancelar cita</strong> sin llamarte.</li>
+      </ul>
+      <div class="nota consejo">Pídele a tu cliente que guarde esa página o el mensaje de WhatsApp que le mandes: es su comprobante.</div>
+      <div class="nota alerta">Para evitar citas falsas, un mismo cliente puede tener como máximo <strong>3 citas activas</strong> en tu taller. Si necesita más, agéndalas tú desde <span class="btn-app">+ Nueva cita</span>.</div>
+    </section>
+
+    <section class="tema" id="agenda">
+      <div class="num">Tema 6</div>
+      <h2>Leer la agenda</h2>
+      <p class="intro">La agenda se actualiza sola: cuando un cliente reserva, aparece al instante sin recargar.</p>
+      <ul>
+        <li><strong>Día / Semana / Mes:</strong> cambia la vista.</li>
+        <li><strong>‹ Hoy ›:</strong> avanza o regresa. <em>Hoy</em> te devuelve al día actual.</li>
+        <li><strong>Tarjetas de resumen:</strong> citas del día, cuántas faltan por confirmar y cuántas bahías están ocupadas.</li>
+        <li><strong>Franja amarilla:</strong> “X citas esperan tu confirmación”. Puedes confirmarlas ahí mismo.</li>
+        <li>Abajo, <strong>Mostrar canceladas y no asistidas</strong> para verlas también.</li>
+      </ul>
+      <h3>Qué significa cada color</h3>
+      <div class="tabla"><table>
+        <tr><th>Estado</th><th>Qué significa</th><th>Qué hacer</th></tr>
+        <tr><td><span class="punto" style="background:#F59E0B"></span>Por confirmar</td><td>El cliente la pidió; su lugar ya está apartado.</td><td>Confírmala (<a href="#confirmar">Tema 7</a>).</td></tr>
+        <tr><td><span class="punto" style="background:#0EA5E9"></span>Confirmada</td><td>Aceptada. Esperas al cliente.</td><td>Cuando llegue, recibe el auto (<a href="#recibir">Tema 9</a>).</td></tr>
+        <tr><td><span class="punto" style="background:#10B981"></span>Recibida</td><td>El auto ya está en el taller.</td><td>Síguelo en Bahías (<a href="#bahias">Tema 10</a>).</td></tr>
+        <tr><td><span class="punto" style="background:#A1A1AA"></span>Cancelada</td><td>La canceló el cliente o el taller. Su lugar se liberó.</td><td>Nada.</td></tr>
+        <tr><td><span class="punto" style="background:#F43F5E"></span>No asistió</td><td>El cliente no llegó.</td><td>Nada; queda en el historial.</td></tr>
+      </table></div>
+    </section>
+
+    <section class="tema" id="confirmar">
+      <div class="num">Tema 7</div>
+      <h2>Confirmar una cita y avisar al cliente</h2>
+      <p class="intro">Confirmar le dice al cliente “sí te esperamos”. Hazlo lo antes posible: es lo que más confianza da.</p>
+      <ol class="pasos">
+        <li>En la agenda, toca la cita <strong>Por confirmar</strong>. Se abre su detalle: auto, servicio, cliente, notas, testigos encendidos, ruido grabado y botones para <strong>WhatsApp</strong> o <strong>Llamar</strong>.</li>
+        <li>Revisa que puedas atenderla. Si tienes dudas, toca WhatsApp o Llamar y pregúntale.</li>
+        <li>Toca <span class="btn-app">✓ Confirmar</span>.</li>
+        <li>Aparece “Avísale a …”. Toca <span class="btn-app">Avisar por WhatsApp</span>: se abre WhatsApp con el mensaje ya escrito (fecha, hora, dirección y enlace de su cita). Solo toca enviar.</li>
+      </ol>
+      <div class="nota consejo">¿Tocaste <em>Ahora no</em>? Puedes avisarle después desde el botón WhatsApp del detalle de la cita.</div>
+      <div class="nota">¿Ya tienes bien medida tu capacidad? Activa la <strong>confirmación automática</strong> en Configuración y las citas llegarán confirmadas solas (<a href="#configuracion">Tema 14</a>).</div>
+    </section>
+
+    <section class="tema" id="nueva">
+      <div class="num">Tema 8</div>
+      <h2>Agendar una cita tú mismo</h2>
+      <p class="intro">Para clientes que te llaman, te escriben o llegan sin cita. Así toda la carga del taller queda en un solo lugar.</p>
+      <ol class="pasos">
+        <li>Toca <span class="btn-app">+ Nueva cita</span>.</li>
+        <li>¿El auto ya está en el taller? Activa <strong>Llegó sin cita</strong>: se registra ahora y lo asignas a una bahía.</li>
+        <li>Elige el <strong>Servicio</strong> y el <strong>Día</strong>. Aparecen los horarios con espacio. Si no hay, puedes agendar en otra hora bajo tu criterio.</li>
+        <li>Escribe el <strong>teléfono primero</strong>: si el cliente ya vino antes, sus datos se completan solos.</li>
+        <li>Completa los datos del vehículo y las notas (síntomas, ruidos, testigos) y guarda.</li>
+      </ol>
+      <div class="nota">Las citas que agendas tú quedan confirmadas y marcadas como “Agendada por el taller”.</div>
+    </section>
+
+    <section class="tema" id="recibir">
+      <div class="num">Tema 9</div>
+      <h2>Recibir un auto</h2>
+      <p class="intro">Cuando el cliente llega y deja su auto, regístralo. Así ocupa una bahía y nadie más la agenda.</p>
+      <ol class="pasos">
+        <li>En la agenda, toca la cita del cliente que llegó.</li>
+        <li>Toca <span class="btn-app">Recibir auto</span>.</li>
+        <li>Elige la <strong>bahía</strong> libre a la que pasa el auto. Si todas están ocupadas, puedes recibirlo sin bahía y asignarla después.</li>
+        <li>Si ya sabes cuándo lo entregas, pon la <strong>Fecha estimada de entrega</strong>. Si no la sabes, déjala vacía.</li>
+        <li>Confirma. La cita cambia a <strong>Recibida</strong>.</li>
+      </ol>
+      <div class="nota alerta"><strong>La fecha estimada importa:</strong> con ella la app sabe cuándo se libera la bahía y puede ofrecer ese lugar a otros clientes. Una bahía sin fecha cuenta como ocupada todos los días.</div>
+    </section>
+
+    <section class="tema" id="bahias">
+      <div class="num">Tema 10</div>
+      <h2>Tablero de bahías</h2>
+      <p class="intro">Una mirada y sabes qué auto está en cada bahía, en qué va y cuándo sale.</p>
+      <p>Arriba ves cuántas bahías están ocupadas, cuántas libres y cuántos autos no tienen fecha de entrega. En cada bahía ocupada puedes:</p>
+      <div class="tabla"><table>
+        <tr><th>Acción</th><th>Cómo</th></tr>
+        <tr><td>Cambiar la etapa</td><td>Usa el selector: Diagnóstico → Esperando refacciones → En reparación → Listo para entregar.</td></tr>
+        <tr><td>Poner la fecha de entrega</td><td>Toca el campo <em>Entrega</em> y elige el día. Si ya pasó, se marca como <em>Vencida</em>: actualízala.</td></tr>
+        <tr><td>Mover a otra bahía</td><td>Toca la flecha → de la tarjeta y elige la bahía libre.</td></tr>
+        <tr><td>Avisar al cliente</td><td>Toca WhatsApp (por ejemplo, “tu auto está listo”).</td></tr>
+        <tr><td>Entregar</td><td>Toca <em>Entregar</em> cuando el cliente se lleve el auto. Confirma y la bahía queda libre.</td></tr>
+      </table></div>
+    </section>
+
+    <section class="tema" id="cancelar">
+      <div class="num">Tema 11</div>
+      <h2>Cancelar o marcar “no asistió”</h2>
+      <ol class="pasos">
+        <li>Toca la cita en la agenda.</li>
+        <li><span class="btn-app">Cancelar</span> si ya no se hará (la app te pide confirmar). El lugar se libera para otro cliente.</li>
+        <li><span class="btn-app">No asistió</span> si el cliente no llegó. Queda registrado en tu historial.</li>
+      </ol>
+      <div class="nota consejo">Si cancelas tú, avísale al cliente por WhatsApp desde el mismo detalle de la cita.</div>
+    </section>
+
+    <section class="tema" id="servicios">
+      <div class="num">Tema 12</div>
+      <h2>Servicios</h2>
+      <p class="intro">Lo que aparece en tu página para que el cliente elija. Solo el dueño lo puede cambiar.</p>
+      <div class="tabla"><table>
+        <tr><th>Quiero…</th><th>Cómo</th></tr>
+        <tr><td>Ocultar un servicio</td><td>Apaga su interruptor. Deja de verse en tu página (no se borra).</td></tr>
+        <tr><td>Agregar un servicio</td><td>En la categoría, escribe en <em>Agregar servicio…</em> y toca +.</td></tr>
+        <tr><td>Cambiar el nombre</td><td>Toca el nombre, corrígelo y guarda con ✓.</td></tr>
+        <tr><td>Crear una categoría</td><td>Escribe en <em>Nueva categoría</em> (ej. Hojalatería) y toca agregar.</td></tr>
+        <tr><td>Indicar si el auto se queda</td><td><strong>Deja el auto:</strong> ocupa una bahía hasta que se entrega. <strong>Mientras espera:</strong> solo ocupa un lugar de recepción (ej. diagnóstico rápido).</td></tr>
+      </table></div>
+      <div class="nota">Si un servicio ya tiene citas, no se borra: se desactiva para conservar tu historial.</div>
+    </section>
+
+    <section class="tema" id="equipo">
+      <div class="num">Tema 13</div>
+      <h2>Equipo y permisos</h2>
+      <p class="intro">Agrega a quien te ayuda en recepción o en el taller. No hay costo extra por persona.</p>
+      <h3>Opción 1 · Invitar con código (la más fácil)</h3>
+      <ol class="pasos">
+        <li>En <span class="btn-app">Equipo</span>, elige el rol (Dueño, Recepción o Mecánico) y toca <span class="btn-app">Crear código</span>.</li>
+        <li>Toca <span class="btn-app">Enviar por WhatsApp</span> o <span class="btn-app">Copiar código</span>. El código sirve una sola vez y vence en 7 días.</li>
+        <li>La persona crea su cuenta en la app, elige <strong>“Tengo un código de acceso”</strong> y lo escribe. Listo: ya ve tu taller.</li>
+      </ol>
+      <h3>Opción 2 · Agregar a alguien que ya tiene cuenta</h3>
+      <ol class="pasos">
+        <li>En <strong>O agrega a alguien que ya tiene cuenta</strong>, escribe el correo de su cuenta.</li>
+        <li>Elige su rol y toca <span class="btn-app">Agregar</span>.</li>
+      </ol>
+      <div class="nota alerta">Cada persona debe usar su propia cuenta. No compartas tu contraseña: si alguien deja de trabajar contigo, solo lo quitas del equipo con <em>Quitar</em>. Un taller siempre necesita al menos un dueño.</div>
+    </section>
+
+    <section class="tema" id="configuracion">
+      <div class="num">Tema 14</div>
+      <h2>Configuración del taller</h2>
+      <p class="intro">Los cambios se ven al instante en tu página de citas. Los datos del taller solo los cambia el dueño.</p>
+      <div class="tabla"><table>
+        <tr><th>Sección</th><th>Qué ajustas</th></tr>
+        <tr><td>Tu página de citas</td><td>Copiar el enlace, descargar el QR, abrir la página.</td></tr>
+        <tr><td>Datos del negocio</td><td>Nombre, teléfono/WhatsApp (10 dígitos), dirección, descripción breve (especialidad, marcas, garantía), <strong>logo</strong> (toca <em>Subir logo</em>) y <strong>color de tu marca</strong>. Toca <em>Guardar</em>.</td></tr>
+        <tr><td>Capacidad y reservas</td><td><strong>Confirmación automática</strong> (encendida: las citas se confirman solas; apagada: tú las apruebas), bahías de trabajo, recepciones por bloque, duración del bloque y reservas con anticipación (hasta cuántos días adelante pueden reservar).</td></tr>
+        <tr><td>Horario de atención</td><td>Días abiertos y horas. El último horario de llegada es un bloque antes del cierre.</td></tr>
+        <tr><td>Días bloqueados</td><td>Vacaciones, festivos, inventario. Elige el día (o activa <em>Todo el día</em> y un rango), un motivo opcional y bloquea. En esos horarios nadie puede reservar.</td></tr>
+        <tr><td>Apariencia</td><td>Modo claro, noche o <em>Auto</em> (sigue a tu celular). Se guarda en cada dispositivo.</td></tr>
+      </table></div>
+      <div class="nota consejo">Antes de un puente o vacaciones, bloquea los días con anticipación para que nadie aparte en esas fechas.</div>
+    </section>
+
+    <section class="tema" id="avisos">
+      <div class="num">Tema 15</div>
+      <h2>Notificaciones y resumen del día</h2>
+      <p class="intro">Entérate al momento de cada cita nueva, aunque no tengas el panel abierto.</p>
+      <ol class="pasos">
+        <li>Toca la <strong>campana</strong> del panel y activa <strong>Notificaciones en este dispositivo</strong>. Acepta el permiso del navegador.</li>
+        <li>En iPhone primero agrega la app a tu pantalla de inicio: en Safari toca <em>Compartir</em> → <em>Agregar a inicio</em>, abre la app desde ese ícono y activa las notificaciones.</li>
+        <li>A las <strong>7 p. m.</strong> te llega un recordatorio para enviar el <strong>resumen del día</strong>: ábrelo y mándalo por WhatsApp con un toque: incluye las citas de hoy, las de mañana y las que faltan por confirmar.</li>
+      </ol>
+      <div class="nota">Actívalas en cada celular o computadora donde quieras recibirlas. Si las bloqueaste, toca el candado junto a la dirección del sitio → Notificaciones → Permitir, y recarga.</div>
+    </section>
+
+    <section class="tema" id="suscripcion">
+      <div class="num">Tema 16</div>
+      <h2>Suscripción y pagos</h2>
+      <p class="intro">Pruebas 30 días gratis. Después, el plan Plus mantiene tu página recibiendo citas.</p>
+      <div class="tabla"><table>
+        <tr><th>Plan Plus</th><th>Precio</th></tr>
+        <tr><td>Mensual</td><td>$449 MXN al mes</td></tr>
+        <tr><td>Anual</td><td>$4,490 MXN al año (2 meses gratis)</td></tr>
+      </table></div>
+      <p>Incluye: página de citas con tu marca y QR, agenda en tiempo real y confirmaciones, aviso al cliente por WhatsApp, tablero de bahías, notificaciones y equipo ilimitado.</p>
+      <div class="nota"><strong>Precio fundador:</strong> los primeros 10 talleres que se suscriben conservan para siempre el precio con el que entraron, aunque después suba.</div>
+      <h3>Suscribirte</h3>
+      <ol class="pasos">
+        <li>Ve a <span class="btn-app">Suscripción</span> y elige <strong>Mensual</strong> o <strong>Anual</strong>.</li>
+        <li>Toca <span class="btn-app">Suscribirme</span> y escribe el correo de tu cuenta de Mercado Pago.</li>
+        <li>Se abre Mercado Pago. Inicia sesión y elige tu tarjeta. Si sigues en prueba, no se cobra nada hoy: el primer cobro es al terminar la prueba.</li>
+        <li>Al volver a la app verás tu plan activo y tus pagos en el historial.</li>
+      </ol>
+      <h3>Cambiar de plan o cancelar</h3>
+      <ul>
+        <li><strong>Cambiar a anual o mensual:</strong> tu plan actual sigue hasta su fecha y el nuevo se cobra a partir de ahí. Nada se cobra doble.</li>
+        <li><strong>Cancelar:</strong> se detienen los cobros y tu servicio sigue hasta el final del periodo pagado.</li>
+        <li>Si se vence sin pago, tu página de citas se <strong>pausa</strong> (tus datos no se pierden). Al suscribirte de nuevo, vuelve a funcionar.</li>
+      </ul>
+      <div class="nota consejo">Solo el dueño ve y cambia la suscripción. Los pagos los procesa Mercado Pago: Citto nunca ve ni guarda tu tarjeta.</div>
+    </section>
+
+    <section class="tema" id="rutina">
+      <div class="num">Tema 17</div>
+      <h2>Rutina recomendada</h2>
+      <p class="intro">Diez minutos al día y tu agenda siempre está al corriente.</p>
+      <div class="tabla"><table>
+        <tr><th>Cuándo</th><th>Qué hacer</th></tr>
+        <tr><td>Al abrir</td><td>Revisa la Agenda de hoy y confirma las citas <em>Por confirmar</em>, avisando por WhatsApp.</td></tr>
+        <tr><td>Cuando llega un cliente</td><td>Recibir auto → bahía → fecha estimada.</td></tr>
+        <tr><td>Durante el día</td><td>Actualiza la etapa en Bahías y avisa cuando esté listo.</td></tr>
+        <tr><td>Al entregar</td><td>Entregar, para liberar la bahía.</td></tr>
+        <tr><td>Al cerrar</td><td>Marca <em>No asistió</em> a quien no llegó y envía el resumen del día.</td></tr>
+      </table></div>
+    </section>
+
+    <section class="tema" id="preguntas">
+      <div class="num">Tema 18</div>
+      <h2>Preguntas frecuentes</h2>
+      <details><summary>Un cliente dice que no ve horarios disponibles</summary>
+        <p>Revisa: que el día no esté bloqueado, que esté dentro de tu horario, que no esté lleno (bahías o recepciones), que no pase del límite de <em>Reservas con anticipación</em> y que tu suscripción esté vigente. Las bahías sin fecha de entrega cuentan como ocupadas.</p></details>
+      <details><summary>Mi página dice que está pausada</summary>
+        <p>No hay una suscripción vigente (terminó la prueba o no se pudo cobrar). Ve a Suscripción y suscríbete; tu página vuelve a funcionar al momento y no pierdes nada.</p></details>
+      <details><summary>Olvidé mi contraseña</summary>
+        <p>En la pantalla de entrar toca <strong>Olvidé mi contraseña</strong> y escribe tu correo. Te llega un enlace para crear una nueva; puedes abrirlo desde cualquier dispositivo.</p></details>
+      <details><summary>¿Por qué me sacó de la sesión?</summary>
+        <p>Por seguridad, la sesión se cierra tras 4 horas sin usar el panel, y cada 7 días hay que volver a escribir la contraseña.</p></details>
+      <details><summary>Agregué a alguien y dice “Esa persona aún no tiene cuenta”</summary>
+        <p>Primero tiene que crear su cuenta. Lo más fácil es mandarle un código de invitación (<a href="#equipo">Tema 13</a>).</p></details>
+      <details><summary>No veo Servicios o Suscripción en el menú</summary>
+        <p>Esas secciones solo las ve el dueño. Pídele al dueño que te cambie el rol si las necesitas.</p></details>
+      <details><summary>Un cliente no puede agendar: “Ya tienes 3 citas activas”</summary>
+        <p>Es el límite contra citas falsas. Agéndale tú la cita desde + Nueva cita.</p></details>
+      <details><summary>¿El cliente necesita descargar algo o crear cuenta?</summary>
+        <p>No. Solo abre tu enlace o escanea el QR.</p></details>
+      <details><summary>¿Puedo usarlo en el celular?</summary>
+        <p>Sí, y puedes instalarlo como app: en Chrome, menú → <em>Instalar app</em>; en iPhone, Safari → Compartir → <em>Agregar a inicio</em>.</p></details>
+    </section>
+
+    <section class="tema" id="ayuda">
+      <div class="num">Tema 19</div>
+      <h2>Ayuda y privacidad</h2>
+      <p class="intro">¿Algo no funciona o no está en este manual? Escríbenos y cuéntanos qué intentabas hacer; si puedes, manda una captura de pantalla.</p>
+      <ul>
+        <li><strong>WhatsApp:</strong> <a href="https://wa.me/524433797305?text=Hola%2C%20necesito%20ayuda%20con%20Citto%20Auto.">443 379 7305</a></li>
+        <li><strong>Correo:</strong> <a href="mailto:contacto@oscore.com.mx?subject=Ayuda%20con%20Citto%20Auto">contacto@oscore.com.mx</a></li>
+      </ul>
+      <p>Los datos de tus clientes solo los ve tu taller. Consulta el <a href="https://myrac-appointments.vercel.app/privacidad">aviso de privacidad</a>.</p>
+      <p style="color:var(--gris);font-size:14px">Este manual se actualiza cada vez que la app cambia. Última actualización: 3 de diciembre de 2026.</p>
+    </section>
+  </main>
+</div>
+
+<footer>
+  <div class="contenedor"><span>© 2026 Citto by <strong>OsCore</strong></span><a href="/manuales/">Todos los manuales</a></div>
+</footer>
+<script src="/manuales/manual.js"></script>
+</body>
+</html>

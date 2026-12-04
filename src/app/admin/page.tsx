@@ -1,6 +1,6 @@
 "use client";
 
-import { GIRO } from "@/giros";
+import { GIRO, T, may } from "@/giros";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
@@ -71,7 +71,7 @@ const ACCIONES: Record<string, string> = {
   fundador_si: "Asignó precio fundador",
   fundador_no: "Quitó precio fundador",
   codigo_alta: "Generó código de acceso",
-  crear_taller: "Creó un taller",
+  crear_taller: `Creó un ${T.negocio}`,
   agregar_admin: "Agregó un admin",
   quitar_admin: "Quitó un admin",
   enlace_contrasena: "Generó enlace de contraseña",
@@ -193,21 +193,21 @@ function Admin() {
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
           <div>
             <h1 className="text-[28px] font-semibold tracking-tight">{GIRO.producto}</h1>
-            <p className="text-[15px] text-muted">Talleres, suscripciones y actividad de la plataforma.</p>
+            <p className="text-[15px] text-muted">{may(T.negocios)}, suscripciones y actividad de la plataforma.</p>
           </div>
           <div className="flex gap-2">
             <Boton variante="secundario" icono={<RefreshCw className="size-4" />} onClick={cargar}>
               Actualizar
             </Boton>
             <Boton variante="oscuro" icono={<Plus className="size-4" />} onClick={() => setCrear(true)}>
-              Precargar taller
+              Precargar {T.negocio}
             </Boton>
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-8">
           <Metrica icono={<TrendingUp className="size-4" />} titulo="Ingreso mensual" valor={dinero(m.ingreso_mensual)} destacado className="col-span-2" nota="Suscripciones activas con Mercado Pago" />
-          <Metrica icono={<Store className="size-4" />} titulo="Talleres" valor={m.talleres} nota={`+${m.nuevos_7d} esta semana`} />
+          <Metrica icono={<Store className="size-4" />} titulo={may(T.negocios)} valor={m.talleres} nota={`+${m.nuevos_7d} esta semana`} />
           <Metrica icono={<CreditCard className="size-4" />} titulo="Pagando" valor={m.pagando} />
           <Metrica icono={<Sparkles className="size-4" />} titulo="En prueba" valor={m.en_prueba} />
           <Metrica icono={<BadgeCheck className="size-4" />} titulo="Cortesía" valor={m.cortesia} />
@@ -221,7 +221,7 @@ function Admin() {
         <div className="mt-8 flex gap-1 overflow-x-auto border-b border-line">
           {(
             [
-              ["talleres", "Talleres", datos.talleres.length],
+              ["talleres", may(T.negocios), datos.talleres.length],
               ["pagos", "Pagos", datos.pagos.length],
               ["admins", "Administradores", datos.admins.length],
               ["bitacora", "Bitácora", null],
@@ -243,7 +243,7 @@ function Admin() {
             <div className="mb-4 flex flex-wrap gap-2">
               <div className="relative min-w-60 flex-1">
                 <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
-                <Entrada value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Buscar por taller, dirección o correo del dueño" className="pl-10" />
+                <Entrada value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder={`Buscar por ${T.negocio}, dirección o correo del dueño`} className="pl-10" />
               </div>
               <Selector value={filtro} onChange={(e) => setFiltro(e.target.value)} className="w-44">
                 <option value="todos">Todos</option>
@@ -258,7 +258,7 @@ function Admin() {
               <table className="w-full min-w-[860px] text-left text-sm">
                 <thead className="border-b border-line text-xs uppercase tracking-wide text-muted">
                   <tr>
-                    <th className="px-4 py-3 font-medium">Taller</th>
+                    <th className="px-4 py-3 font-medium">{may(T.negocio)}</th>
                     <th className="px-4 py-3 font-medium">Dueño</th>
                     <th className="px-4 py-3 font-medium">Estado</th>
                     <th className="px-4 py-3 font-medium">Vence</th>
@@ -355,7 +355,7 @@ function Admin() {
         abierto={crear}
         onCerrar={() => setCrear(false)}
         onCreado={() => {
-          avisar("Taller precargado");
+          avisar(`${may(T.negocio)} precargado`);
           cargar();
         }}
       />
@@ -562,7 +562,7 @@ function GestionTaller({ taller, lugares, onCerrar, onCambio }: { taller: Taller
           <h3 className="flex items-center gap-2 text-sm font-semibold">
             <KeyRound className="size-4" /> Código de acceso
           </h3>
-          <p className="text-xs text-muted">Para que el dueño o alguien del equipo entre a este taller desde /alta.</p>
+          <p className="text-xs text-muted">Para que el dueño o alguien del equipo entre a este {T.negocio} desde /alta.</p>
           <div className="flex flex-wrap gap-2">
             <Selector value={rol} onChange={(ev) => setRol(ev.target.value as typeof rol)} className="w-40">
               <option value="dueno">Dueño</option>
@@ -652,7 +652,7 @@ function GestionTaller({ taller, lugares, onCerrar, onCambio }: { taller: Taller
           </Boton>
         </section>
         {t.mp_estado === "authorized" && (
-          <Aviso tono="alerta">Este taller paga con Mercado Pago. Pausarlo aquí no cancela sus cobros: cancélalos desde su panel o en Mercado Pago.</Aviso>
+          <Aviso tono="alerta">Este {T.negocio} paga con Mercado Pago. Pausarlo aquí no cancela sus cobros: cancélalos desde su panel o en Mercado Pago.</Aviso>
         )}
       </div>
     </Modal>
@@ -698,7 +698,7 @@ function CrearTaller({ abierto, onCerrar, onCreado }: { abierto: boolean; onCerr
     <Modal
       abierto={abierto}
       onCerrar={cerrar}
-      titulo="Precargar un taller"
+      titulo={`Precargar un ${T.negocio}`}
       pie={
         codigo ? (
           <Boton onClick={cerrar}>Listo</Boton>
@@ -708,7 +708,7 @@ function CrearTaller({ abierto, onCerrar, onCreado }: { abierto: boolean; onCerr
               Cancelar
             </Boton>
             <Boton onClick={crearlo} cargando={ocupado} disabled={nombre.trim().length < 2}>
-              Crear taller
+              Crear {T.negocio}
             </Boton>
           </>
         )
@@ -716,17 +716,17 @@ function CrearTaller({ abierto, onCerrar, onCreado }: { abierto: boolean; onCerr
     >
       {codigo ? (
         <div className="space-y-3">
-          <Aviso tono="exito">Taller creado con 30 días de prueba, horario base y catálogo de servicios.</Aviso>
+          <Aviso tono="exito">{may(T.negocio)} creado con 30 días de prueba, horario base y catálogo de servicios.</Aviso>
           <p className="text-sm text-muted">Envíale este código al dueño. Lo usa en /alta → “Tengo un código de acceso”. Es de un solo uso.</p>
           <CodigoGenerado codigo={codigo} />
         </div>
       ) : (
         <div className="space-y-4">
-          <p className="text-sm text-muted">Para dar de alta un taller por su dueño (por ejemplo, durante una visita). Se crea sin dueño y se genera un código para reclamarlo.</p>
-          <Campo etiqueta="Nombre del taller">
+          <p className="text-sm text-muted">Para dar de alta un {T.negocio} por su dueño (por ejemplo, durante una visita). Se crea sin dueño y se genera un código para reclamarlo.</p>
+          <Campo etiqueta={`Nombre del ${T.negocio}`}>
             <Entrada value={nombre} onChange={(e) => setNombre(e.target.value)} autoFocus />
           </Campo>
-          <Campo etiqueta="Dirección de su página" ayuda={`Quedará como /${slugAuto || "mi-taller"}`}>
+          <Campo etiqueta="Dirección de su página" ayuda={`Quedará como /${slugAuto || `mi-${T.negocio}`}`}>
             <Entrada value={slug} onChange={(e) => setSlug(e.target.value)} placeholder={slugAuto} />
           </Campo>
           {error && <Aviso tono="error">{error}</Aviso>}
