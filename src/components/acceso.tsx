@@ -9,6 +9,7 @@ import { clienteRecuperacion, mensajeError, supabase } from "@/lib/supabase";
 import { LIMITE_PANEL_MIN, MAX_DIAS_SESION, marcarActividad } from "@/lib/sesion";
 import { DIAS_PRUEBA, GIRO, T } from "@/giros";
 import { TERMINOS, TERMINOS_URL } from "@/lib/legal";
+import { MIN_CONTRASENA, RequisitosContrasena, errorContrasena } from "@/components/requisitos-contrasena";
 
 export function FormularioAcceso({ modo }: { modo: "entrar" | "registro" }) {
   const router = useRouter();
@@ -31,6 +32,11 @@ export function FormularioAcceso({ modo }: { modo: "entrar" | "registro" }) {
     try {
       const sb = supabase();
       if (modo === "registro") {
+        const debil = errorContrasena(clave);
+        if (debil) {
+          setError(debil);
+          return;
+        }
         const { data, error } = await sb.auth.signUp({
           email: email.trim(),
           password: clave,
@@ -109,15 +115,16 @@ export function FormularioAcceso({ modo }: { modo: "entrar" | "registro" }) {
                 placeholder="tu@correo.com"
               />
             </Campo>
-            <Campo etiqueta="Contraseña" ayuda={registro ? "Mínimo 8 caracteres." : undefined}>
+            <Campo etiqueta="Contraseña">
               <Entrada
                 type="password"
                 value={clave}
                 onChange={(e) => setClave(e.target.value)}
                 required
-                minLength={registro ? 8 : 6}
+                minLength={registro ? MIN_CONTRASENA : 6}
                 autoComplete={registro ? "new-password" : "current-password"}
               />
+              {registro && <RequisitosContrasena clave={clave} />}
             </Campo>
             {error && <Aviso tono="error">{error}</Aviso>}
             {aviso && <Aviso tono="exito">{aviso}</Aviso>}
