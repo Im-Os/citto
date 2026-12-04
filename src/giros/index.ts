@@ -15,6 +15,9 @@
 
 export type GiroId = "auto" | "dental";
 
+/** Días de prueba gratis de un negocio nuevo (todos los giros). Debe coincidir con crear_taller en la base. */
+export const DIAS_PRUEBA = 15;
+
 /** Precio con formato de México: 4490 → "$4,490". */
 export function pesos(n: number) {
   return `$${n.toLocaleString("es-MX")}`;

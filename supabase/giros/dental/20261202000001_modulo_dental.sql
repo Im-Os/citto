@@ -464,7 +464,7 @@ begin
 
   perform aplicar_plantilla_servicios(v_id);
 
-  insert into suscripciones (taller_id, estado, vence_en) values (v_id, 'prueba', now() + interval '30 days');
+  insert into suscripciones (taller_id, estado, vence_en) values (v_id, 'prueba', now() + interval '15 days');
   return v_id;
 end;
 $$;

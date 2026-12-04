@@ -7,7 +7,7 @@ import type { FormEvent } from "react";
 import { Aviso, Boton, Campo, Entrada, Logo } from "@/components/ui";
 import { clienteRecuperacion, mensajeError, supabase } from "@/lib/supabase";
 import { LIMITE_PANEL_MIN, MAX_DIAS_SESION, marcarActividad } from "@/lib/sesion";
-import { GIRO, T } from "@/giros";
+import { DIAS_PRUEBA, GIRO, T } from "@/giros";
 
 export function FormularioAcceso({ modo }: { modo: "entrar" | "registro" }) {
   const router = useRouter();
@@ -79,7 +79,7 @@ export function FormularioAcceso({ modo }: { modo: "entrar" | "registro" }) {
         <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-10">
           <h1 className="text-[28px] font-semibold tracking-tight">{registro ? "Crea tu cuenta" : "Bienvenido de vuelta"}</h1>
           <p className="mt-1.5 text-[15px] text-muted">
-            {registro ? "30 días gratis. Sin tarjeta." : `Entra para ver la agenda de tu ${T.negocio}.`}
+            {registro ? `${DIAS_PRUEBA} días gratis. Sin tarjeta.` : `Entra para ver la agenda de tu ${T.negocio}.`}
           </p>
 
           {!registro && motivo === "inactividad" && (

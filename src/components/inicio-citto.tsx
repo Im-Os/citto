@@ -3,7 +3,7 @@ import { BellRing, CalendarCheck2, Car, Gauge, Link2, ShieldCheck, Smartphone, S
 import { MANUAL_URL } from "@/lib/legal";
 import { Logo } from "@/components/ui";
 import { LugaresFundador } from "@/components/lugares-fundador";
-import { GIRO, pesos } from "@/giros";
+import { DIAS_PRUEBA, GIRO, pesos } from "@/giros";
 
 type Contenido = {
   insignia: { icono: LucideIcon; texto: string };
@@ -99,7 +99,7 @@ export function InicioCitto() {
               <p className="mt-5 max-w-xl text-pretty text-lg leading-relaxed text-zinc-600">{x.subtitulo}</p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link href="/registro" className="tema-fijo rounded-2xl px-6 py-3.5 text-[15px] font-semibold text-white hover:brightness-110" style={{ background: c }}>
-                  Probar 30 días gratis
+                  Probar {DIAS_PRUEBA} días gratis
                 </Link>
                 <Link href={x.demo} className="rounded-2xl bg-white px-6 py-3.5 text-[15px] font-semibold text-zinc-900 ring-1 ring-line hover:bg-zinc-50">
                   Ver una página de citas
@@ -165,7 +165,7 @@ export function InicioCitto() {
 
         <section className="mx-auto max-w-6xl px-5 pt-16 text-center">
           <h2 className="text-3xl font-semibold tracking-tight">Un solo plan, todo incluido</h2>
-          <p className="mt-2 text-zinc-600">30 días gratis, sin tarjeta. Cancela cuando quieras.</p>
+          <p className="mt-2 text-zinc-600">{DIAS_PRUEBA} días gratis, sin tarjeta. Cancela cuando quieras.</p>
           <div className="mx-auto mt-8 grid max-w-2xl gap-4 sm:grid-cols-2">
             <div className="rounded-3xl bg-white p-6 text-left ring-1 ring-line">
               <p className="font-semibold">Plus mensual</p>

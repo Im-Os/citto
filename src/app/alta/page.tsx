@@ -9,7 +9,7 @@ import { EditorHorario, editorAHorario, horarioValido } from "@/components/edito
 import type { DiaHorario } from "@/components/editor-horario";
 import { mensajeError, supabase } from "@/lib/supabase";
 import { LIMITE_PANEL_MIN, useCierrePorInactividad } from "@/lib/sesion";
-import { GIRO, T } from "@/giros";
+import { DIAS_PRUEBA, GIRO, T } from "@/giros";
 
 const HORARIO_INICIAL: DiaHorario[] = [
   ...Array.from({ length: 5 }, () => ({ abierto: true, abre: "09:00", cierra: "18:00" })),
@@ -157,7 +157,7 @@ export default function Alta() {
               <button onClick={() => setModo("nuevo")} className="rounded-2xl bg-white p-5 text-left ring-1 ring-line transition hover:ring-zinc-400">
                 <Store className="size-6 text-brand" />
                 <p className="mt-4 font-semibold">Registrar mi {T.negocio}</p>
-                <p className="mt-1 text-sm text-muted">Configura nombre, {T.lugares} y horario. 30 días gratis.</p>
+                <p className="mt-1 text-sm text-muted">Configura nombre, {T.lugares} y horario. {DIAS_PRUEBA} días gratis.</p>
               </button>
               <button onClick={() => setModo("codigo")} className="rounded-2xl bg-white p-5 text-left ring-1 ring-line transition hover:ring-zinc-400">
                 <KeyRound className="size-6 text-zinc-700" />

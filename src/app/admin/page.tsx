@@ -1,6 +1,6 @@
 "use client";
 
-import { GIRO, T, may } from "@/giros";
+import { DIAS_PRUEBA, GIRO, T, may } from "@/giros";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
@@ -716,7 +716,7 @@ function CrearTaller({ abierto, onCerrar, onCreado }: { abierto: boolean; onCerr
     >
       {codigo ? (
         <div className="space-y-3">
-          <Aviso tono="exito">{may(T.negocio)} creado con 30 días de prueba, horario base y catálogo de servicios.</Aviso>
+          <Aviso tono="exito">{may(T.negocio)} creado con {DIAS_PRUEBA} días de prueba, horario base y catálogo de servicios.</Aviso>
           <p className="text-sm text-muted">Envíale este código al dueño. Lo usa en /alta → “Tengo un código de acceso”. Es de un solo uso.</p>
           <CodigoGenerado codigo={codigo} />
         </div>

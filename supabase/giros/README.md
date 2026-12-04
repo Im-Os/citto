@@ -25,4 +25,6 @@ Un solo código (este repositorio), **una base de datos de Supabase por giro**.
 
 Precios (todas las versiones): Plus $449/mes o $4,490/año — Auto `giros/auto/20261202000018…`, Dental `giros/dental/20261202000002_precio_449.sql`. El cobro sale de la tabla `planes` de cada base; los textos públicos, de `src/giros` (`precios`).
 
+Prueba gratis (todas las versiones): 15 días — `migrations/20261203000019_prueba_15_dias.sql` (aplicar en cada base) y `DIAS_PRUEBA` en `src/giros`.
+
 Nota: la migración 0014 (categoría "Diagnóstico" de talleres) se aplicó directo en la base de talleres y no está en el repositorio; no afecta a dental.
