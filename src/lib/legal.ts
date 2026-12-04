@@ -16,6 +16,8 @@ export const LEGAL = {
   actualizado: "2 de diciembre de 2026",
 };
 
-/** Sitio de manuales de uso (GitHub Pages). */
-export const MANUAL_URL =
-  GIRO.id === "dental" ? "https://im-os.github.io/manuales/citto-dental/" : "https://im-os.github.io/manuales/myrac-appointments/";
+/** Sitio general de Citto (carpeta `web/`): página de marca y manuales de cada giro. */
+export const SITIO_CITTO = "https://citto-oscore.vercel.app";
+
+/** Manual de uso de este giro, en el sitio general. */
+export const MANUAL_URL = `${SITIO_CITTO}/manuales/${GIRO.id}/`;

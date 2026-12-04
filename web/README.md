@@ -12,3 +12,8 @@ Página general de Citto (marca de OsCore) que presenta la plataforma y enlaza a
 ## Publicación
 - Proyecto de Vercel: `citto-oscore` (equipo MYRAC OS), Root Directory `web`, Framework Other. Se publica solo con cada merge a `main`.
 - Dirección: https://citto-oscore.vercel.app (citto.vercel.app pertenece a otra cuenta). Dominio final recomendado: `citto.oscore.com.mx`.
+
+## Manuales de uso
+- `/manuales/` (directorio), `/manuales/dental/` y `/manuales/auto/`; estilos y script comunes en `manuales/manual.css` y `manuales/manual.js`.
+- Cada app enlaza a su manual con `MANUAL_URL` (`src/lib/legal.ts`). Al cambiar la app, actualizar el manual y su fecha.
+- Sustituyen a los manuales viejos de `im-os.github.io/manuales/` (el de talleres decía MYRAC Appointments y $299; el de Dental no existía).

@@ -1,0 +1,66 @@
+/* Manuales de uso de Citto — estilo común (identidad maestra Citto v0.3). */
+:root {
+  --marfil: #FAF7F2; --blanco: #FFFFFF; --arena: #EDE6DA; --piedra: #D9CFBF;
+  --tinta: #1E2422; --gris: #6B655C; --bronce: #A27B4F; --linea: #E6DED1;
+  --c: var(--bronce); --c-fondo: var(--arena);
+}
+.dental { --c: #1D5C68; --c-fondo: #E3EEF0; }
+.auto { --c: #8A1C24; --c-fondo: #F3E5E1; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 84px; }
+body { margin: 0; background: var(--marfil); color: var(--tinta); font-family: "Plus Jakarta Sans", system-ui, sans-serif; line-height: 1.6; font-size: 16px; }
+a { color: var(--c); }
+.contenedor { width: min(1180px, 100% - 32px); margin-inline: auto; }
+
+header { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--marfil) 90%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--linea); }
+.barra { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 64px; }
+.marca { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; color: var(--tinta); font-weight: 600; font-size: 20px; letter-spacing: -0.05em; }
+.marca span { font-weight: 400; color: var(--c); }
+.barra nav { display: flex; gap: 4px; }
+.barra nav a { text-decoration: none; color: var(--gris); font-size: 14px; font-weight: 500; padding: 8px 12px; border-radius: 10px; }
+.barra nav a:hover { background: var(--arena); color: var(--tinta); }
+.barra nav a.boton { background: var(--c); color: #fff; }
+@media (max-width: 560px) { .barra nav a.ocultar-cel { display: none; } }
+
+.portada { padding: 48px 0 28px; }
+.portada .etiqueta { display: inline-block; font-size: 13px; font-weight: 600; color: var(--c); background: var(--c-fondo); padding: 5px 12px; border-radius: 999px; }
+.portada h1 { font-size: clamp(32px, 5vw, 52px); letter-spacing: -0.04em; line-height: 1.05; font-weight: 600; margin: 16px 0 10px; }
+.portada p { color: var(--gris); max-width: 44rem; margin: 0; font-size: 17px; }
+
+.cuerpo { display: grid; grid-template-columns: 250px 1fr; gap: 40px; align-items: start; padding-bottom: 64px; }
+@media (max-width: 900px) { .cuerpo { grid-template-columns: 1fr; } }
+.indice { position: sticky; top: 84px; max-height: calc(100vh - 100px); overflow: auto; background: var(--blanco); border: 1px solid var(--linea); border-radius: 20px; padding: 18px 14px; font-size: 14px; }
+@media (max-width: 900px) { .indice { position: static; max-height: none; } }
+.indice strong { display: block; padding: 0 8px 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--gris); }
+.indice ol { list-style: none; margin: 0; padding: 0; counter-reset: t; }
+.indice li a { display: flex; gap: 8px; padding: 6px 8px; border-radius: 8px; text-decoration: none; color: var(--tinta); }
+.indice li a::before { counter-increment: t; content: counter(t); min-width: 20px; color: var(--gris); font-variant-numeric: tabular-nums; }
+.indice li a:hover, .indice li a.activo { background: var(--c-fondo); color: var(--c); }
+
+.tema { background: var(--blanco); border: 1px solid var(--linea); border-radius: 24px; padding: clamp(20px, 4vw, 34px); margin-bottom: 20px; }
+.tema > .num { font-size: 12px; font-weight: 700; letter-spacing: .1em; color: var(--c); text-transform: uppercase; }
+.tema h2 { font-size: clamp(22px, 3vw, 28px); letter-spacing: -0.03em; margin: 6px 0 12px; font-weight: 600; }
+.tema h3 { font-size: 17px; margin: 22px 0 8px; letter-spacing: -0.01em; }
+.tema p { margin: 0 0 12px; }
+.tema .intro { color: var(--gris); font-size: 17px; }
+.tema ol, .tema ul { padding-left: 22px; margin: 0 0 14px; }
+.tema li { margin: 6px 0; }
+.tema ol.pasos { list-style: none; padding: 0; counter-reset: p; }
+.tema ol.pasos > li { position: relative; padding-left: 40px; margin: 12px 0; }
+.tema ol.pasos > li::before { counter-increment: p; content: counter(p); position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 9px; background: var(--c); color: #fff; font-size: 14px; font-weight: 600; display: grid; place-items: center; }
+.btn-app { display: inline-block; font-weight: 600; font-size: .92em; background: var(--arena); border-radius: 7px; padding: 1px 8px; white-space: nowrap; }
+.tabla { overflow-x: auto; margin: 10px 0 16px; border: 1px solid var(--linea); border-radius: 14px; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--gris); background: var(--marfil); padding: 10px 14px; }
+td { padding: 11px 14px; border-top: 1px solid var(--linea); vertical-align: top; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+.nota { border-radius: 14px; padding: 14px 16px; margin: 14px 0; font-size: 15px; background: var(--c-fondo); border-left: 4px solid var(--c); }
+.nota.consejo { background: #F4F1E8; border-left-color: var(--bronce); }
+.nota.alerta { background: #FCF1E3; border-left-color: #C2771A; }
+.punto { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+details { border: 1px solid var(--linea); border-radius: 14px; padding: 12px 16px; margin: 10px 0; background: var(--marfil); }
+details summary { cursor: pointer; font-weight: 600; }
+details[open] summary { margin-bottom: 8px; }
+footer { border-top: 1px solid var(--linea); padding: 28px 0 40px; color: var(--gris); font-size: 14px; }
+footer .contenedor { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+@media print { header, .indice { display: none; } .cuerpo { display: block; } .tema { break-inside: avoid; border: 0; } }

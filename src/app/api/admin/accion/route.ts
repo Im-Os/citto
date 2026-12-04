@@ -1,3 +1,4 @@
+import { T, may } from "@/giros";
 import { bitacora, codigoAlta, exigirAdmin } from "@/lib/servidor/admin";
 import { supabaseAdmin } from "@/lib/servidor/supabase-admin";
 import { sincronizarPreapproval } from "@/lib/servidor/mercadopago";
@@ -76,7 +77,7 @@ export async function POST(req: Request) {
       }
       case "codigo_alta": {
         const { data: t } = await db.from("talleres").select("nombre").eq("id", c.taller_id).maybeSingle();
-        if (!t) return Response.json({ error: "Taller no encontrado." }, { status: 404 });
+        if (!t) return Response.json({ error: `${may(T.negocio)} no encontrado.` }, { status: 404 });
         const codigo = codigoAlta(t.nombre);
         const { error } = await db.from("codigos_alta").insert({ codigo, taller_id: c.taller_id, rol: c.rol ?? "dueno" });
         if (error) throw error;
@@ -135,7 +136,7 @@ export async function POST(req: Request) {
         if (datos.length < 100 || datos.length > 1024 * 1024 || datos.subarray(8, 12).toString("ascii") !== "WEBP")
           return Response.json({ error: "Imagen inválida." }, { status: 400 });
         const { data: t } = await db.from("talleres").select("logo_url").eq("id", c.taller_id).maybeSingle();
-        if (!t) return Response.json({ error: "Taller no encontrado." }, { status: 404 });
+        if (!t) return Response.json({ error: `${may(T.negocio)} no encontrado.` }, { status: 404 });
         const ruta = `${c.taller_id}/logo-${Date.now()}.webp`;
         const { error: e1 } = await db.storage.from("logos").upload(ruta, datos, { contentType: "image/webp", cacheControl: "31536000" });
         if (e1) throw e1;
@@ -150,7 +151,7 @@ export async function POST(req: Request) {
       case "sincronizar": {
         const { data: s } = await db.from("suscripciones").select("mp_preapproval_id,mp_preapproval_nuevo").eq("taller_id", c.taller_id).maybeSingle();
         const id = s?.mp_preapproval_nuevo ?? s?.mp_preapproval_id;
-        if (!id) return Response.json({ error: "Este taller no tiene suscripción en Mercado Pago." }, { status: 400 });
+        if (!id) return Response.json({ error: `Este ${T.negocio} no tiene suscripción en Mercado Pago.` }, { status: 400 });
         const p = await sincronizarPreapproval(id);
         return Response.json({ ok: true, estado: p.status });
       }
