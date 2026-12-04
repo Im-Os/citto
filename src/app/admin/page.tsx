@@ -50,6 +50,8 @@ type Taller = {
   citas_30d: number;
   citas_total: number;
   ultima_cita: string | null;
+  suspendida?: boolean;
+  suspendida_motivo?: string | null;
 };
 type Pago = { id: string; taller_id: string; monto: number | null; moneda: string | null; estado: string | null; fecha: string | null };
 type Admin = { auth_user_id: string; email: string; nombre: string; creado_en: string };
@@ -67,7 +69,8 @@ type Datos = {
 const ACCIONES: Record<string, string> = {
   extender_prueba: "Extendió la prueba",
   cortesia: "Activó cortesía",
-  pausar: "Pausó el servicio",
+  pausar: "Suspendió el servicio",
+  reactivar: "Reactivó el servicio",
   fundador_si: "Asignó precio fundador",
   fundador_no: "Quitó precio fundador",
   codigo_alta: "Generó código de acceso",
@@ -99,6 +102,7 @@ function fecha(iso: string | null) {
 const dinero = (n: number) => `$${Math.round(n).toLocaleString("es-MX")}`;
 
 function estadoTaller(t: Taller) {
+  if (t.suspendida) return { etiqueta: "Suspendido", clase: "bg-zinc-900 text-white ring-zinc-900", clave: "pausado" };
   const vigente = (t.estado === "prueba" || t.estado === "activa") && (!t.vence_en || new Date(t.vence_en) > new Date());
   if (!vigente) return { etiqueta: "Pausado", clase: "bg-rose-50 text-rose-700 ring-rose-200", clave: "pausado" };
   if (t.mp_estado === "authorized") return { etiqueta: "Pagando", clase: "bg-emerald-50 text-emerald-700 ring-emerald-200", clave: "pagando" };
@@ -641,18 +645,30 @@ function GestionTaller({ taller, lugares, onCerrar, onCambio }: { taller: Taller
               Sincronizar con Mercado Pago
             </Boton>
           )}
-          <Boton
-            variante="peligro"
-            tam="sm"
-            icono={<Pause className="size-4" />}
-            cargando={ocupado === "pau"}
-            onClick={() => confirm(`¿Pausar ${t.nombre}? Su página dejará de recibir citas.`) && accion("pau", { accion: "pausar" }, "Servicio pausado")}
-          >
-            Pausar servicio
-          </Boton>
+          {t.suspendida ? (
+            <Boton variante="secundario" tam="sm" cargando={ocupado === "rea"} onClick={() => accion("rea", { accion: "reactivar" }, "Servicio reactivado")}>
+              Reactivar servicio
+            </Boton>
+          ) : (
+            <Boton
+              variante="peligro"
+              tam="sm"
+              icono={<Pause className="size-4" />}
+              cargando={ocupado === "pau"}
+              onClick={() => {
+                const motivo = prompt(`¿Suspender ${t.nombre}? Su página dejará de recibir citas y su panel quedará en solo lectura.\n\nMotivo (solo lo ven los administradores):`);
+                if (motivo !== null) accion("pau", { accion: "pausar", motivo }, "Servicio suspendido");
+              }}
+            >
+              Suspender servicio
+            </Boton>
+          )}
         </section>
+        {t.suspendida && (
+          <Aviso tono="error">Suspendido por administración{t.suspendida_motivo ? `: ${t.suspendida_motivo}` : "."} Su página no recibe citas y su panel está en solo lectura.</Aviso>
+        )}
         {t.mp_estado === "authorized" && (
-          <Aviso tono="alerta">Este {T.negocio} paga con Mercado Pago. Pausarlo aquí no cancela sus cobros: cancélalos desde su panel o en Mercado Pago.</Aviso>
+          <Aviso tono="alerta">Este {T.negocio} paga con Mercado Pago. Suspenderlo aquí no cancela sus cobros: cancélalos desde su panel o en Mercado Pago.</Aviso>
         )}
       </div>
     </Modal>

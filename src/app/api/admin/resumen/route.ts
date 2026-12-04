@@ -12,6 +12,8 @@ type FilaTaller = {
   fundador: boolean;
   creado_en: string;
   citas_30d: number;
+  suspendida?: boolean;
+  suspendida_motivo?: string | null;
 };
 
 /** Todo lo que necesita el panel de administración en una sola llamada. */
@@ -21,20 +23,24 @@ export async function GET(req: Request) {
   if (!admin) return Response.json({ error: "SIN_PERMISO" }, { status: 403 });
 
   const db = supabaseAdmin();
-  const [t, p, pl, a, b, lf] = await Promise.all([
+  const [t, p, pl, a, b, lf, sp] = await Promise.all([
     db.rpc("admin_talleres"),
     db.from("pagos_suscripcion").select("id,taller_id,monto,moneda,estado,fecha").order("fecha", { ascending: false }).limit(50),
     db.from("planes").select("id,nombre,precio_mensual,frecuencia_meses,activo"),
     db.rpc("admin_lista_admins"),
     db.from("admin_bitacora").select("id,admin_id,accion,taller_id,detalle,creado_en").order("creado_en", { ascending: false }).limit(30),
     db.rpc("lugares_fundador"),
+    db.from("suscripciones").select("taller_id,suspendida,suspendida_motivo").eq("suspendida", true),
   ]);
   if (t.error) return Response.json({ error: t.error.message }, { status: 500 });
 
-  const talleres = (t.data ?? []) as FilaTaller[];
+  const suspendidos = new Map(((sp.data ?? []) as { taller_id: string; suspendida_motivo: string | null }[]).map((x) => [x.taller_id, x.suspendida_motivo]));
+  const talleres = ((t.data ?? []) as FilaTaller[]).map((x) =>
+    suspendidos.has(x.id) ? { ...x, suspendida: true, suspendida_motivo: suspendidos.get(x.id) ?? null } : x,
+  );
   const planes = (pl.data ?? []) as { id: string; precio_mensual: number; frecuencia_meses: number }[];
   const ahora = Date.now();
-  const vigente = (x: FilaTaller) => (x.estado === "prueba" || x.estado === "activa") && (!x.vence_en || new Date(x.vence_en).getTime() > ahora);
+  const vigente = (x: FilaTaller) => !x.suspendida && (x.estado === "prueba" || x.estado === "activa") && (!x.vence_en || new Date(x.vence_en).getTime() > ahora);
   const pagando = talleres.filter((x) => x.mp_estado === "authorized" && vigente(x));
   const mensual = (planId: string | null) => {
     const plan = planes.find((q) => q.id === planId);

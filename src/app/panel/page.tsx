@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { CalendarPlus, Check, ChevronLeft, ChevronRight, Copy, DoorOpen, PartyPopper, X, Clock, Warehouse, CalendarCheck2 } from "lucide-react";
 import { GIRO, T } from "@/giros";
+import { LEGAL } from "@/lib/legal";
 import { usePanel } from "@/components/panel-contexto";
 import { AvisoConfirmada, DetalleCita, SELECT_CITA, TarjetaCita, tituloCita } from "@/components/citas";
 import { avisarCliente } from "@/lib/avisos";
@@ -35,7 +36,7 @@ type Vista = "dia" | "semana" | "mes";
 export default function Agenda() {
   const { taller, esDueno } = usePanel();
   const tz = taller.zona_horaria;
-  const [aviso, setAviso] = useState<{ dias: number; vigente: boolean } | null>(null);
+  const [aviso, setAviso] = useState<{ dias: number; vigente: boolean; suspendida: boolean } | null>(null);
   const avisar = useAvisos();
   const [vista, setVista] = useState<Vista>("dia");
   const [dia, setDia] = useState(() => hoyClave(tz));
@@ -53,18 +54,18 @@ export default function Agenda() {
 
   // Aviso de suscripción: prueba por terminar o citas en línea pausadas.
   useEffect(() => {
-    if (!esDueno) return;
     supabase()
       .from("suscripciones")
-      .select("estado,vence_en,mp_estado")
+      .select("estado,vence_en,mp_estado,suspendida")
       .eq("taller_id", taller.id)
       .maybeSingle()
       .then(({ data }) => {
         if (!data) return;
         const restante = data.vence_en ? (new Date(data.vence_en).getTime() - Date.now()) / 86400e3 : Infinity;
-        const vigente = (data.estado === "prueba" || data.estado === "activa") && restante > 0;
-        const porVencer = vigente && data.mp_estado !== "authorized" && restante <= 7;
-        if (!vigente || porVencer) setAviso({ dias: Math.max(0, Math.ceil(restante)), vigente });
+        const suspendida = !!data.suspendida;
+        const vigente = !suspendida && (data.estado === "prueba" || data.estado === "activa") && restante > 0;
+        const porVencer = vigente && esDueno && data.mp_estado !== "authorized" && restante <= 7;
+        if (!vigente || porVencer) setAviso({ dias: Math.max(0, Math.ceil(restante)), vigente, suspendida });
       });
   }, [esDueno, taller.id]);
 
@@ -178,13 +179,32 @@ export default function Agenda() {
       {aviso && (
         <Aviso tono={aviso.vigente ? "alerta" : "error"} className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <span>
-            {aviso.vigente
-              ? `Tu periodo de prueba termina en ${aviso.dias} ${aviso.dias === 1 ? "día" : "días"}. Suscríbete para no pausar tus citas en línea.`
-              : "Tu página de citas está pausada: no hay una suscripción vigente."}
+            {aviso.suspendida ? (
+              <>
+                <strong>Tu cuenta está suspendida por Citto.</strong> Tu página no recibe citas y el panel está en solo lectura: puedes consultar tu
+                información, pero no agendar ni hacer cambios. Escríbenos para resolverlo.
+              </>
+            ) : aviso.vigente ? (
+              `Tu periodo de prueba termina en ${aviso.dias} ${aviso.dias === 1 ? "día" : "días"}. Suscríbete para no pausar tus citas en línea.`
+            ) : (
+              <>
+                <strong>Tu suscripción no está vigente.</strong> Tu página de citas está pausada y el panel está en solo lectura: puedes consultar
+                tu información, pero no agendar ni hacer cambios hasta suscribirte.
+              </>
+            )}
           </span>
-          <Link href="/panel/suscripcion" className="rounded-lg bg-zinc-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-zinc-800">
-            Ver planes
-          </Link>
+          {aviso.suspendida ? (
+            <a
+              href={`https://wa.me/52${LEGAL.telefono.replace(/\D/g, "")}?text=${encodeURIComponent(`Hola, mi ${T.negocio} ${taller.nombre} aparece suspendido en ${GIRO.producto}.`)}`}
+              className="rounded-lg bg-zinc-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-zinc-800"
+            >
+              Escribir a Citto
+            </a>
+          ) : esDueno ? (
+            <Link href="/panel/suscripcion" className="rounded-lg bg-zinc-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-zinc-800">
+              Ver planes
+            </Link>
+          ) : null}
         </Aviso>
       )}
 

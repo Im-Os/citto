@@ -8,7 +8,7 @@ import { diaClave, fechaLarga } from "@/lib/fechas";
 import { supabase } from "@/lib/supabase";
 import { LUGARES_FUNDADOR } from "@/lib/fundador";
 import { GIRO, T } from "@/giros";
-import { TERMINOS, TERMINOS_URL } from "@/lib/legal";
+import { LEGAL, TERMINOS, TERMINOS_URL } from "@/lib/legal";
 
 type Suscripcion = {
   plan_id: string | null;
@@ -20,6 +20,7 @@ type Suscripcion = {
   mp_plan_pendiente: string | null;
   mp_preapproval_nuevo: string | null;
   fundador: boolean;
+  suspendida: boolean;
 };
 type Plan = { id: string; nombre: string; precio_mensual: number; moneda: string; frecuencia_meses: number };
 type Pago = { id: string; monto: number | null; moneda: string | null; estado: string | null; fecha: string | null };
@@ -76,7 +77,7 @@ export default function SuscripcionPagina() {
     const [s, p, h] = await Promise.all([
       sb
         .from("suscripciones")
-        .select("plan_id,estado,vence_en,proximo_cobro,mp_preapproval_id,mp_estado,mp_plan_pendiente,mp_preapproval_nuevo,fundador")
+        .select("plan_id,estado,vence_en,proximo_cobro,mp_preapproval_id,mp_estado,mp_plan_pendiente,mp_preapproval_nuevo,fundador,suspendida")
         .eq("taller_id", taller.id)
         .maybeSingle(),
       sb.from("planes").select("id,nombre,precio_mensual,moneda,frecuencia_meses").eq("activo", true).order("frecuencia_meses"),
@@ -152,7 +153,7 @@ export default function SuscripcionPagina() {
   if (sus === undefined) return <Cargando />;
 
   const ahora = new Date();
-  const vigente = !!sus && (sus.estado === "prueba" || sus.estado === "activa") && (!sus.vence_en || new Date(sus.vence_en) > ahora);
+  const vigente = !!sus && !sus.suspendida && (sus.estado === "prueba" || sus.estado === "activa") && (!sus.vence_en || new Date(sus.vence_en) > ahora);
   const autorizada = sus?.mp_estado === "authorized";
   const diasRestantes = sus?.vence_en ? Math.max(0, Math.ceil((new Date(sus.vence_en).getTime() - ahora.getTime()) / 86400e3)) : null;
   const planActual = planes.find((p) => p.id === sus?.plan_id);
@@ -184,6 +185,13 @@ export default function SuscripcionPagina() {
       {verificando && (
         <Aviso tono="info" className="mb-4 flex items-center gap-2">
           <Loader2 className="size-4 animate-spin" /> Confirmando tu pago con Mercado Pago…
+        </Aviso>
+      )}
+
+      {sus?.suspendida && (
+        <Aviso tono="error" className="mb-4">
+          Tu cuenta está suspendida por Citto: tu página no recibe citas y el panel está en solo lectura. Escríbenos por WhatsApp al {LEGAL.telefono} o a{" "}
+          {LEGAL.correo} para resolverlo.
         </Aviso>
       )}
 

@@ -30,6 +30,8 @@ export function clienteRecuperacion(): SupabaseClient {
 
 const MENSAJES: Record<string, string> = {
   TALLER_NO_ENCONTRADO: `No encontramos este ${T.negocio}.`,
+  CUENTA_SUSPENDIDA: "Tu cuenta está suspendida por Citto. Escríbenos para resolverlo.",
+  SUSCRIPCION_VENCIDA: `Tu ${T.negocio} no tiene una suscripción vigente: el panel está en solo lectura. Suscríbete para volver a agendar y hacer cambios.`,
   TELEFONO_INVALIDO: "El teléfono debe tener 10 dígitos.",
   DATOS_INCOMPLETOS: "Faltan datos obligatorios.",
   HORARIO_NO_DISPONIBLE: "Ese horario acaba de ocuparse. Elige otro, por favor.",
