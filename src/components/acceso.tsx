@@ -8,6 +8,7 @@ import { Aviso, Boton, Campo, Entrada, Logo } from "@/components/ui";
 import { clienteRecuperacion, mensajeError, supabase } from "@/lib/supabase";
 import { LIMITE_PANEL_MIN, MAX_DIAS_SESION, marcarActividad } from "@/lib/sesion";
 import { DIAS_PRUEBA, GIRO, T } from "@/giros";
+import { TERMINOS, TERMINOS_URL } from "@/lib/legal";
 
 export function FormularioAcceso({ modo }: { modo: "entrar" | "registro" }) {
   const router = useRouter();
@@ -33,7 +34,7 @@ export function FormularioAcceso({ modo }: { modo: "entrar" | "registro" }) {
         const { data, error } = await sb.auth.signUp({
           email: email.trim(),
           password: clave,
-          options: { data: { nombre: nombre.trim() }, emailRedirectTo: `${window.location.origin}/alta` },
+          options: { data: { nombre: nombre.trim(), terminos_version: TERMINOS.version, terminos_aceptados_en: new Date().toISOString() }, emailRedirectTo: `${window.location.origin}/alta` },
         });
         if (error) throw error;
         if (!data.session) {
@@ -127,7 +128,11 @@ export function FormularioAcceso({ modo }: { modo: "entrar" | "registro" }) {
 
           {registro && (
             <p className="mt-3 text-xs leading-relaxed text-muted">
-              Al crear tu cuenta aceptas el{" "}
+              Al crear tu cuenta aceptas los{" "}
+              <a href={TERMINOS_URL} target="_blank" rel="noopener" className="font-medium text-zinc-700 underline underline-offset-2">
+                términos y condiciones
+              </a>{" "}
+              y el{" "}
               <Link href="/privacidad" target="_blank" className="font-medium text-zinc-700 underline underline-offset-2">
                 aviso de privacidad
               </Link>

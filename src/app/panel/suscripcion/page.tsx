@@ -8,11 +8,13 @@ import { diaClave, fechaLarga } from "@/lib/fechas";
 import { supabase } from "@/lib/supabase";
 import { LUGARES_FUNDADOR } from "@/lib/fundador";
 import { GIRO, T } from "@/giros";
+import { TERMINOS, TERMINOS_URL } from "@/lib/legal";
 
 type Suscripcion = {
   plan_id: string | null;
   estado: "prueba" | "activa" | "vencida" | "cancelada";
   vence_en: string | null;
+  proximo_cobro: string | null;
   mp_preapproval_id: string | null;
   mp_estado: "pending" | "authorized" | "paused" | "cancelled" | null;
   mp_plan_pendiente: string | null;
@@ -60,6 +62,7 @@ export default function SuscripcionPagina() {
   const [planes, setPlanes] = useState<Plan[]>([]);
   const [pagos, setPagos] = useState<Pago[]>([]);
   const [elegido, setElegido] = useState<Plan | null>(null);
+  const [acepta, setAcepta] = useState(false);
   const [correo, setCorreo] = useState(usuario.email ?? "");
   const [ocupado, setOcupado] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -73,7 +76,7 @@ export default function SuscripcionPagina() {
     const [s, p, h] = await Promise.all([
       sb
         .from("suscripciones")
-        .select("plan_id,estado,vence_en,mp_preapproval_id,mp_estado,mp_plan_pendiente,mp_preapproval_nuevo,fundador")
+        .select("plan_id,estado,vence_en,proximo_cobro,mp_preapproval_id,mp_estado,mp_plan_pendiente,mp_preapproval_nuevo,fundador")
         .eq("taller_id", taller.id)
         .maybeSingle(),
       sb.from("planes").select("id,nombre,precio_mensual,moneda,frecuencia_meses").eq("activo", true).order("frecuencia_meses"),
@@ -116,7 +119,7 @@ export default function SuscripcionPagina() {
     setError(null);
     setOcupado("checkout");
     try {
-      const r = await api("/api/suscripcion/checkout", { taller_id: taller.id, plan_id: elegido.id, payer_email: correo });
+      const r = await api("/api/suscripcion/checkout", { taller_id: taller.id, plan_id: elegido.id, payer_email: correo, acepta_cobros: acepta });
       if (r.init_point) {
         window.location.href = r.init_point;
         return;
@@ -154,6 +157,9 @@ export default function SuscripcionPagina() {
   const diasRestantes = sus?.vence_en ? Math.max(0, Math.ceil((new Date(sus.vence_en).getTime() - ahora.getTime()) / 86400e3)) : null;
   const planActual = planes.find((p) => p.id === sus?.plan_id);
   const fechaVence = sus?.vence_en ? fechaLarga(diaClave(sus.vence_en, taller.zona_horaria)) : null;
+  const fechaCobro = sus?.proximo_cobro ? fechaLarga(diaClave(sus.proximo_cobro, taller.zona_horaria)) : null;
+  // Fecha del primer cobro al suscribirse: al terminar la prueba o lo ya pagado; si no, hoy.
+  const primerCobro = vigente && sus?.vence_en ? fechaVence : fechaLarga(diaClave(ahora.toISOString(), taller.zona_horaria));
 
   let titulo = "Sin suscripción vigente";
   let detalle = "Elige un plan para volver a recibir citas en línea.";
@@ -162,7 +168,7 @@ export default function SuscripcionPagina() {
     detalle = `Termina el ${fechaVence} · quedan ${diasRestantes} días.${autorizada ? " Tu primer cobro será al terminar la prueba." : ""}`;
   } else if (autorizada && vigente) {
     titulo = `Plan ${planActual?.nombre ?? ""}`.trim();
-    detalle = `Cobro automático con Mercado Pago. Próxima renovación cerca del ${fechaVence}.${sus?.fundador ? " Tienes precio fundador." : ""}`;
+    detalle = `Cobro automático con Mercado Pago. Próximo cobro: ${fechaCobro ?? `cerca del ${fechaVence}`}; te avisamos ${TERMINOS.diasAvisoCobro} días antes.${sus?.fundador ? " Tienes precio fundador." : ""}`;
   } else if (vigente && (sus?.mp_estado === "cancelled" || sus?.mp_estado === "paused")) {
     titulo = `Plan ${planActual?.nombre ?? ""}`.trim();
     detalle = `Cancelaste los cobros. Tu servicio sigue hasta el ${fechaVence}.`;
@@ -249,7 +255,7 @@ export default function SuscripcionPagina() {
               ) : enCambio ? (
                 <p className="text-center text-sm text-muted">Cambio en proceso con Mercado Pago.</p>
               ) : (
-                <Boton className="w-full" tam="lg" icono={<CreditCard className="size-4" />} onClick={() => { setError(null); setElegido(p); }}>
+                <Boton className="w-full" tam="lg" icono={<CreditCard className="size-4" />} onClick={() => { setError(null); setAcepta(false); setElegido(p); }}>
                   {autorizada ? `Cambiar a ${p.frecuencia_meses === 12 ? "anual" : "mensual"}` : "Suscribirme"}
                 </Boton>
               )}
@@ -292,14 +298,17 @@ export default function SuscripcionPagina() {
 
       <Modal
         abierto={!!elegido}
-        onCerrar={() => setElegido(null)}
+        onCerrar={() => {
+          setElegido(null);
+          setAcepta(false);
+        }}
         titulo={autorizada ? `Cambiar a ${elegido?.nombre}` : `Suscribirme a ${elegido?.nombre}`}
         pie={
           <>
             <Boton variante="secundario" onClick={() => setElegido(null)}>
               Cancelar
             </Boton>
-            <Boton onClick={suscribirse} cargando={ocupado === "checkout"} icono={<CreditCard className="size-4" />}>
+            <Boton onClick={suscribirse} disabled={!acepta} cargando={ocupado === "checkout"} icono={<CreditCard className="size-4" />}>
               Ir a Mercado Pago
             </Boton>
           </>
@@ -330,6 +339,24 @@ export default function SuscripcionPagina() {
                 <p className="text-sm text-muted">
                   Te llevaremos a Mercado Pago para registrar tu tarjeta. Después se cobra cada {elegido.frecuencia_meses === 12 ? "año" : "mes"} en automático.
                 </p>
+                <label className="flex cursor-pointer items-start gap-3 rounded-xl bg-zinc-50 p-3.5 ring-1 ring-line">
+                  <input
+                    type="checkbox"
+                    checked={acepta}
+                    onChange={(e) => setAcepta(e.target.checked)}
+                    className="mt-0.5 size-5 shrink-0 accent-[var(--brand)]"
+                  />
+                  <span className="text-[13px] leading-relaxed text-zinc-700">
+                    Autorizo de forma expresa que se cobren <strong>${Number(elegido.precio_mensual).toLocaleString("es-MX")} {elegido.moneda}</strong> cada{" "}
+                    {elegido.frecuencia_meses === 12 ? "año" : "mes"} en automático a mi tarjeta, a partir del <strong>{primerCobro}</strong>, hasta que lo
+                    cancele. Me avisarán {TERMINOS.diasAvisoCobro} días antes de cada cobro. Puedo cancelar cuando quiera desde esta página: el servicio
+                    sigue hasta el final del periodo pagado y no hay reembolsos de periodos ya iniciados. Acepto los{" "}
+                    <a href={TERMINOS_URL} target="_blank" rel="noopener" className="font-medium text-brand underline underline-offset-2">
+                      términos y condiciones
+                    </a>
+                    .
+                  </span>
+                </label>
               </>
             )}
             {error && <Aviso tono="error">{error}</Aviso>}
@@ -353,7 +380,7 @@ export default function SuscripcionPagina() {
         }
       >
         <p className="text-[15px] text-zinc-700">
-          Ya no se te cobrará. Tu {T.negocio} seguirá recibiendo citas hasta el {fechaVence ?? "fin del periodo pagado"}; después, tu página de citas se pausará hasta que vuelvas a suscribirte.
+          Ya no se te cobrará. Tu {T.negocio} seguirá recibiendo citas hasta el {fechaVence ?? "fin del periodo pagado"}; después, tu página de citas se pausará hasta que vuelvas a suscribirte. El periodo ya pagado no se reembolsa.
         </p>
       </Modal>
     </div>

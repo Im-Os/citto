@@ -1,5 +1,6 @@
 import { supabaseAdmin } from "@/lib/servidor/supabase-admin";
 import { mp, registrarCobro, sincronizarPreapproval } from "@/lib/servidor/mercadopago";
+import { avisarCobrosProximos } from "@/lib/servidor/aviso-cobro";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -46,5 +47,10 @@ export async function GET(req: Request) {
       }
     }
   }
-  return Response.json(resultado);
+  // Después de sincronizar: aviso de los cobros automáticos próximos (≥ 5 días naturales antes, LFPC art. 76 Bis fr. VIII).
+  const avisos = await avisarCobrosProximos(new URL(req.url).origin).catch((e) => {
+    console.error("[cron] avisos de cobro", e);
+    return { avisos: 0, correos: 0, error: true };
+  });
+  return Response.json({ ...resultado, ...avisos });
 }
