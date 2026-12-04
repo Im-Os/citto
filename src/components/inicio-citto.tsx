@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { BellRing, CalendarCheck2, Car, Gauge, Link2, ShieldCheck, Smartphone, Stethoscope, Warehouse, type LucideIcon } from "lucide-react";
-import { MANUAL_URL } from "@/lib/legal";
+import { MANUAL_URL, TERMINOS_URL } from "@/lib/legal";
 import { Logo } from "@/components/ui";
 import { LugaresFundador } from "@/components/lugares-fundador";
 import { DIAS_PRUEBA, GIRO, pesos } from "@/giros";
@@ -216,6 +216,9 @@ export function InicioCitto() {
             <Link href="/privacidad" className="hover:text-zinc-900">
               Aviso de privacidad
             </Link>
+            <a href={TERMINOS_URL} className="hover:text-zinc-900">
+              Términos y condiciones
+            </a>
             <span>Hecho en Morelia, Michoacán</span>
           </span>
         </div>

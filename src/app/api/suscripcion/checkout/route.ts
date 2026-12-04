@@ -1,4 +1,5 @@
 import { GIRO } from "@/giros";
+import { TERMINOS } from "@/lib/legal";
 import { esDuenoDe, supabaseAdmin, usuarioDeLaPeticion } from "@/lib/servidor/supabase-admin";
 import { mp } from "@/lib/servidor/mercadopago";
 import type { Preapproval } from "@/lib/servidor/mercadopago";
@@ -16,8 +17,15 @@ export async function POST(req: Request) {
     const usuario = await usuarioDeLaPeticion(req);
     if (!usuario) return Response.json({ error: "SIN_SESION" }, { status: 401 });
 
-    const { taller_id, plan_id, payer_email } = (await req.json()) as { taller_id?: string; plan_id?: string; payer_email?: string };
+    const { taller_id, plan_id, payer_email, acepta_cobros } = (await req.json()) as {
+      taller_id?: string;
+      plan_id?: string;
+      payer_email?: string;
+      acepta_cobros?: boolean;
+    };
     if (!taller_id || !plan_id) return Response.json({ error: "DATOS_INCOMPLETOS" }, { status: 400 });
+    // LFPC art. 76 Bis fr. VIII: los cobros recurrentes requieren consentimiento expreso e informado.
+    if (acepta_cobros !== true) return Response.json({ error: "FALTA_CONSENTIMIENTO" }, { status: 400 });
     if (!(await esDuenoDe(usuario.id, taller_id))) return Response.json({ error: "SIN_PERMISO" }, { status: 403 });
 
     const db = supabaseAdmin();
@@ -64,6 +72,8 @@ export async function POST(req: Request) {
         taller_id,
         ...(cambio ? { mp_preapproval_nuevo: p.id } : { mp_preapproval_id: p.id, mp_estado: p.status }),
         mp_plan_pendiente: plan_id,
+        consentimiento_cobro: new Date().toISOString(),
+        terminos_version: TERMINOS.version,
         actualizado_en: new Date().toISOString(),
         ...(sus ? {} : { estado: "vencida" }),
       },

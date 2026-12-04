@@ -13,6 +13,7 @@ export async function GET() {
     mercadopago_tipo: process.env.MERCADOPAGO_ACCESS_TOKEN?.trim().startsWith("TEST-") ? "prueba" : process.env.MERCADOPAGO_ACCESS_TOKEN?.trim().startsWith("APP_USR-") ? "produccion" : "desconocido",
     mercadopago_webhook_secret: hay("MERCADOPAGO_WEBHOOK_SECRET"),
     correo: hay("RESEND_API_KEY") && hay("AVISOS_REMITENTE"),
+    notificaciones_push: hay("VAPID_PRIVATE_KEY"),
   };
   try {
     const { error } = await supabaseAdmin().auth.admin.listUsers({ page: 1, perPage: 1 });

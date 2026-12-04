@@ -27,4 +27,4 @@ Precios (todas las versiones): Plus $449/mes o $4,490/año — Auto `giros/auto/
 
 Prueba gratis (todas las versiones): 15 días — `migrations/20261203000019_prueba_15_dias.sql` (aplicar en cada base) y `DIAS_PRUEBA` en `src/giros`.
 
-Nota: la migración 0014 (categoría "Diagnóstico" de talleres) se aplicó directo en la base de talleres y no está en el repositorio; no afecta a dental.
+Categoría "Diagnóstico" de talleres: `giros/auto/20261201000014_categoria_diagnostico.sql` (reconstruida el 3-dic desde la base; solo talleres).

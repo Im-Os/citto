@@ -100,6 +100,10 @@ export async function sincronizarPreapproval(preapprovalId: string): Promise<Pre
     // Si aún tiene prueba, conserva lo que sea más largo.
     const nuevo = conGracia(p.next_payment_date);
     cambios.vence_en = actual?.vence_en && new Date(actual.vence_en) > new Date(nuevo) ? actual.vence_en : nuevo;
+    // Fecha del siguiente cobro automático: con ella se avisa al negocio ≥ 5 días antes (LFPC art. 76 Bis fr. VIII).
+    cambios.proximo_cobro = p.next_payment_date ?? null;
+  } else if (p.status === "cancelled" || p.status === "paused") {
+    cambios.proximo_cobro = null;
   }
   // En pausa o cancelada: no se corta de golpe, sigue activa hasta que termina lo ya pagado (vence_en).
   await db.from("suscripciones").upsert({ taller_id: tallerId, ...cambios }, { onConflict: "taller_id" });
@@ -133,7 +137,7 @@ export async function registrarCobro(cobroId: string) {
   if (estado === "approved") {
     await db
       .from("suscripciones")
-      .update({ estado: "activa", vence_en: conGracia(p.next_payment_date), actualizado_en: new Date().toISOString() })
+      .update({ estado: "activa", vence_en: conGracia(p.next_payment_date), proximo_cobro: p.next_payment_date ?? null, actualizado_en: new Date().toISOString() })
       .eq("taller_id", tallerId);
   }
 }
