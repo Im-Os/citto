@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { MIN_CONTRASENA, RequisitosContrasena, errorContrasena } from "@/components/requisitos-contrasena";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
@@ -73,7 +74,8 @@ export function NuevaContrasena() {
   async function guardar(e: FormEvent) {
     e.preventDefault();
     setError(null);
-    if (clave.length < 8) return setError("La contraseña debe tener al menos 8 caracteres.");
+    const debil = errorContrasena(clave);
+    if (debil) return setError(debil);
     if (clave !== repetir) return setError("Las contraseñas no coinciden.");
     setGuardando(true);
     const { error } = await supabase().auth.updateUser({ password: clave });
@@ -111,12 +113,13 @@ export function NuevaContrasena() {
               <KeyRound className="size-5" />
             </div>
             <h1 className="text-[26px] font-semibold tracking-tight">Elige tu nueva contraseña</h1>
-            <p className="text-[15px] text-muted">Usa al menos 8 caracteres y que no la uses en otro lado.</p>
+            <p className="text-[15px] text-muted">Que sea segura y que no la uses en otro lado.</p>
             <Campo etiqueta="Nueva contraseña">
-              <Entrada type="password" value={clave} onChange={(e) => setClave(e.target.value)} minLength={8} required autoComplete="new-password" autoFocus />
+              <Entrada type="password" value={clave} onChange={(e) => setClave(e.target.value)} minLength={MIN_CONTRASENA} required autoComplete="new-password" autoFocus />
+              <RequisitosContrasena clave={clave} />
             </Campo>
             <Campo etiqueta="Escríbela otra vez">
-              <Entrada type="password" value={repetir} onChange={(e) => setRepetir(e.target.value)} minLength={8} required autoComplete="new-password" />
+              <Entrada type="password" value={repetir} onChange={(e) => setRepetir(e.target.value)} minLength={MIN_CONTRASENA} required autoComplete="new-password" />
             </Campo>
             {error && <Aviso tono="error">{error}</Aviso>}
             <Boton type="submit" variante="oscuro" tam="lg" className="w-full" cargando={guardando}>

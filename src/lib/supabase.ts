@@ -62,7 +62,8 @@ export function mensajeError(e: unknown): string {
   const texto =
     typeof e === "object" && e !== null && "message" in e ? String((e as { message: unknown }).message) : String(e);
   for (const [clave, msg] of Object.entries(MENSAJES)) if (texto.includes(clave)) return msg;
-  if (texto.includes("Password should be")) return "La contraseña debe tener al menos 6 caracteres.";
+  if (texto.includes("Password should") || texto.includes("weak_password") || texto.includes("Password is known"))
+    return "La contraseña no es segura: usa al menos 10 caracteres con mayúscula, minúscula, número y símbolo.";
   if (texto.includes("rate limit")) return "Demasiados intentos. Espera un momento.";
   if (texto.includes("Failed to fetch")) return "Sin conexión. Revisa tu internet e inténtalo de nuevo.";
   return "Algo salió mal. Inténtalo de nuevo.";
