@@ -39,6 +39,7 @@ export async function POST(req: Request) {
     const referencia = `${taller_id}:${plan_id}`;
     const monto = Number(plan.precio_mensual);
 
+    if (sus?.suspendida) return Response.json({ error: "CUENTA_SUSPENDIDA" }, { status: 403 });
     if (sus?.mp_estado === "authorized" && sus.plan_id === plan_id) return Response.json({ error: "YA_SUSCRITO" }, { status: 400 });
 
     // Si ya paga otro plan (mensual ↔ anual), el nuevo arranca cuando termina lo ya pagado: sin cobro doble.

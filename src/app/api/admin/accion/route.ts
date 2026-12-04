@@ -11,6 +11,7 @@ type Cuerpo = {
     | "extender_prueba"
     | "cortesia"
     | "pausar"
+    | "reactivar"
     | "fundador"
     | "codigo_alta"
     | "crear_taller"
@@ -28,6 +29,7 @@ type Cuerpo = {
   slug?: string;
   email?: string;
   user_id?: string;
+  motivo?: string;
   imagen?: string; // WebP en base64 (ya procesado en el navegador)
 };
 
@@ -62,8 +64,17 @@ export async function POST(req: Request) {
         return Response.json({ ok: true });
       }
       case "pausar": {
-        await db.from("suscripciones").upsert({ taller_id: c.taller_id, estado: "vencida", vence_en: ahora.toISOString() }, { onConflict: "taller_id" });
-        await bitacora(admin.id, "pausar", c.taller_id!);
+        // Suspensión por OsCore: no toca el estado de pago (Mercado Pago no la revierte). Página sin citas y panel en solo lectura.
+        const motivo = (c.motivo ?? "").trim().slice(0, 300) || null;
+        await db
+          .from("suscripciones")
+          .upsert({ taller_id: c.taller_id, suspendida: true, suspendida_motivo: motivo, suspendida_en: ahora.toISOString() }, { onConflict: "taller_id" });
+        await bitacora(admin.id, "pausar", c.taller_id!, motivo ? { motivo } : undefined);
+        return Response.json({ ok: true });
+      }
+      case "reactivar": {
+        await db.from("suscripciones").update({ suspendida: false, suspendida_motivo: null, suspendida_en: null }).eq("taller_id", c.taller_id);
+        await bitacora(admin.id, "reactivar", c.taller_id!);
         return Response.json({ ok: true });
       }
       case "fundador": {
