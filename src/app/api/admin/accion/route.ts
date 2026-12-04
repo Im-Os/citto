@@ -1,4 +1,4 @@
-import { T, may } from "@/giros";
+import { DIAS_PRUEBA, T, may } from "@/giros";
 import { bitacora, codigoAlta, exigirAdmin } from "@/lib/servidor/admin";
 import { supabaseAdmin } from "@/lib/servidor/supabase-admin";
 import { sincronizarPreapproval } from "@/lib/servidor/mercadopago";
@@ -95,7 +95,7 @@ export async function POST(req: Request) {
           [1, 2, 3, 4, 5, 6].map((d) => ({ taller_id: t.id, dia_semana: d, abre: "09:00", cierra: d === 6 ? "14:00" : "18:00" })),
         );
         await db.rpc("aplicar_plantilla_servicios", { p_taller_id: t.id });
-        await db.from("suscripciones").insert({ taller_id: t.id, estado: "prueba", vence_en: new Date(ahora.getTime() + 30 * 86400e3).toISOString() });
+        await db.from("suscripciones").insert({ taller_id: t.id, estado: "prueba", vence_en: new Date(ahora.getTime() + DIAS_PRUEBA * 86400e3).toISOString() });
         const codigo = codigoAlta(nombre);
         await db.from("codigos_alta").insert({ codigo, taller_id: t.id, rol: "dueno" });
         await bitacora(admin.id, "crear_taller", t.id, { nombre, slug });

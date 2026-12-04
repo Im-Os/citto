@@ -11,7 +11,7 @@ Página general de Citto (marca de OsCore) que presenta la plataforma y enlaza a
 
 ## Publicación
 - Proyecto de Vercel: `citto-oscore` (equipo MYRAC OS), Root Directory `web`, Framework Other. Se publica solo con cada merge a `main`.
-- Dirección: https://citto-oscore.vercel.app (citto.vercel.app pertenece a otra cuenta). Dominio final recomendado: `citto.oscore.com.mx`.
+- Dirección: **https://citto.oscore.com.mx** (CNAME `citto` en Cloudflare, sin proxy, hacia Vercel). La dirección https://citto-oscore.vercel.app sigue funcionando.
 
 ## Manuales de uso
 - `/manuales/` (directorio), `/manuales/dental/` y `/manuales/auto/`; estilos y script comunes en `manuales/manual.css` y `manuales/manual.js`.

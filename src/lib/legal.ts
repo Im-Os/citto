@@ -17,7 +17,7 @@ export const LEGAL = {
 };
 
 /** Sitio general de Citto (carpeta `web/`): página de marca y manuales de cada giro. */
-export const SITIO_CITTO = "https://citto-oscore.vercel.app";
+export const SITIO_CITTO = "https://citto.oscore.com.mx";
 
 /** Manual de uso de este giro, en el sitio general. */
-export const MANUAL_URL = `${SITIO_CITTO}/manuales/${GIRO.id}/`;
+export const MANUAL_URL = `${SITIO_CITTO}/manuales/${GIRO.id}`;
