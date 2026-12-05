@@ -13,6 +13,7 @@ import { diaClave, enlaceWhatsApp, fechaLarga, hora, mayus } from "@/lib/fechas"
 import { mensajeError, supabase } from "@/lib/supabase";
 import { avisarCliente } from "@/lib/avisos";
 import type { Categoria, Servicio, TallerPublico } from "@/lib/tipos";
+import { EnlaceOsCore } from "@/components/enlace-oscore";
 
 type Paso = "servicio" | "horario" | "datos";
 
@@ -275,7 +276,7 @@ export function Reserva({ slug }: { slug: string }) {
               <p className="text-center text-xs text-muted">Tu lugar queda apartado. El taller confirmará tu cita.</p>
             )}
             <p className="text-[11px] leading-relaxed text-zinc-400">
-              Al agendar, {LEGAL.responsable} ({LEGAL.marca}), con domicilio en {LEGAL.domicilio}, tratará tu nombre,
+              Al agendar, {LEGAL.responsable} (<EnlaceOsCore />), con domicilio en {LEGAL.domicilio}, tratará tu nombre,
               contacto y datos de tu vehículo solo para registrar y atender tu cita en este taller y avisarte sobre ella;
               no se usan para publicidad. Puedes limitar su uso o pedir que se corrijan o borren al {LEGAL.telefono}.{" "}
               <Link href="/privacidad" target="_blank" className="font-medium text-zinc-500 underline underline-offset-2">

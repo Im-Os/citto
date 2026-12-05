@@ -4,6 +4,7 @@ import { MANUAL_URL, TERMINOS_URL } from "@/lib/legal";
 import { Logo } from "@/components/ui";
 import { LugaresFundador } from "@/components/lugares-fundador";
 import { DIAS_PRUEBA, GIRO, pesos } from "@/giros";
+import { EnlaceOsCore } from "@/components/enlace-oscore";
 
 type Contenido = {
   insignia: { icono: LucideIcon; texto: string };
@@ -207,7 +208,7 @@ export function InicioCitto() {
       <footer className="border-t border-line">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-6 text-sm text-zinc-500">
           <span>
-            © {new Date().getFullYear()} Citto by <span className="font-medium text-zinc-700">OsCore</span>
+            © {new Date().getFullYear()} Citto by <EnlaceOsCore className="font-medium text-zinc-700" />
           </span>
           <span className="flex flex-wrap gap-4">
             <a href={MANUAL_URL} target="_blank" className="hover:text-zinc-900">

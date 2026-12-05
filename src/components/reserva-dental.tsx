@@ -13,6 +13,7 @@ import { mensajeError, supabase } from "@/lib/supabase";
 import { avisarCliente } from "@/lib/avisos";
 import { duracionTexto, nombreProfesional } from "@/giros";
 import type { Categoria, ProfesionalPublico, Servicio, TallerPublico } from "@/lib/tipos";
+import { EnlaceOsCore } from "@/components/enlace-oscore";
 
 type Paso = "servicio" | "profesional" | "horario" | "datos";
 
@@ -341,7 +342,7 @@ export function ReservaDental({ slug }: { slug: string }) {
             <label className="flex cursor-pointer items-start gap-3 rounded-xl bg-zinc-50 p-3.5 ring-1 ring-line">
               <input type="checkbox" checked={acepta} onChange={(e) => setAcepta(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-[var(--brand)]" />
               <span className="text-[13px] leading-relaxed text-zinc-700">
-                Autorizo de forma expresa que {LEGAL.responsable} ({LEGAL.marca}) trate mis datos personales y mis datos de salud (tratamiento y
+                Autorizo de forma expresa que {LEGAL.responsable} (<EnlaceOsCore />) trate mis datos personales y mis datos de salud (tratamiento y
                 motivo de consulta) solo para agendar y atender mi cita en este consultorio y avisarme sobre ella. Si agendo por un menor de edad,
                 declaro ser su madre, padre o tutor. Conforme al{" "}
                 <Link href="/privacidad" target="_blank" className="font-medium text-brand underline underline-offset-2">

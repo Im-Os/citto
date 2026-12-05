@@ -27,8 +27,13 @@ header { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, v
 .portada h1 { font-size: clamp(32px, 5vw, 52px); letter-spacing: -0.04em; line-height: 1.05; font-weight: 600; margin: 16px 0 10px; }
 .portada p { color: var(--gris); max-width: 44rem; margin: 0; font-size: 17px; }
 
-.cuerpo { display: grid; grid-template-columns: 250px 1fr; gap: 40px; align-items: start; padding-bottom: 64px; }
-@media (max-width: 900px) { .cuerpo { grid-template-columns: 1fr; } }
+.cuerpo { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 40px; align-items: start; padding-bottom: 64px; }
+@media (max-width: 900px) { .cuerpo { grid-template-columns: minmax(0, 1fr); } }
+/* Nada más ancho que la pantalla: evita que el teléfono se aleje (zoom) al abrir la página. */
+.cuerpo > * { min-width: 0; }
+.indice li a, .tema p, .tema li, td { overflow-wrap: anywhere; }
+table { display: block; max-width: 100%; overflow-x: auto; }
+@media (max-width: 560px) { td:first-child { white-space: normal; } }
 .indice { position: sticky; top: 84px; max-height: calc(100vh - 100px); overflow: auto; background: var(--blanco); border: 1px solid var(--linea); border-radius: 20px; padding: 18px 14px; font-size: 14px; }
 @media (max-width: 900px) { .indice { position: static; max-height: none; } }
 .indice strong { display: block; padding: 0 8px 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--gris); }

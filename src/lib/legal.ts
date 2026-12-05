@@ -9,6 +9,8 @@ export const LEGAL = {
   responsable: "Oscar Aramis Valadez Ayala",
   // Citto es marca de OsCore (todos los giros).
   marca: "OsCore",
+  /** Sitio de OsCore: cada mención de la marca enlaza aquí. */
+  marcaUrl: "https://oscore.com.mx",
   domicilio: "C. Vicente Segura 112, col. Ignacio Ramírez, C. P. 58149, Morelia, Michoacán, México",
   telefono: "443 379 7305",
   /** Correo de OsCore para derechos ARCO y contacto. */

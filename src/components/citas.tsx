@@ -412,6 +412,13 @@ export function ModalRecibir({ abierto, citaId, onCerrar, onListo }: { abierto: 
 function AudioCita({ ruta }: { ruta: string }) {
   const [url, setUrl] = useState<string | null>(null);
   const [falla, setFalla] = useState(false);
+  const [noReproduce, setNoReproduce] = useState(false);
+  // Audios viejos grabados en WebM/Ogg (Chrome) no se reproducen en Safari de iPhone: se ofrece descargarlos.
+  useEffect(() => {
+    const ext = ruta.split(".").pop()?.toLowerCase();
+    const tipo = ext === "webm" ? "audio/webm" : ext === "ogg" ? "audio/ogg" : null;
+    if (tipo && !document.createElement("audio").canPlayType(tipo)) setNoReproduce(true);
+  }, [ruta]);
   useEffect(() => {
     supabase()
       .storage.from("audios")
@@ -421,7 +428,19 @@ function AudioCita({ ruta }: { ruta: string }) {
   return (
     <>
       <p className="mb-1.5 mt-3 text-xs font-medium uppercase tracking-wide text-muted">Ruido grabado</p>
-      {url ? <audio src={url} controls preload="metadata" className="w-full" /> : <p className="text-sm text-muted">{falla ? "No se pudo cargar el audio." : "Cargando audio…"}</p>}
+      {url && !noReproduce ? (
+        <audio src={url} controls preload="metadata" className="w-full" onError={() => setNoReproduce(true)} />
+      ) : url ? (
+        <p className="text-sm text-muted">
+          Este audio se grabó en un formato que este teléfono no reproduce.{" "}
+          <a href={url} download className="font-medium text-brand underline underline-offset-2">
+            Descargarlo
+          </a>{" "}
+          o ábrelo desde una computadora o un Android.
+        </p>
+      ) : (
+        <p className="text-sm text-muted">{falla ? "No se pudo cargar el audio." : "Cargando audio…"}</p>
+      )}
     </>
   );
 }
