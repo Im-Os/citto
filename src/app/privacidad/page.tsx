@@ -5,6 +5,7 @@ import { ArrowLeft } from "lucide-react";
 import { LEGAL } from "@/lib/legal";
 import { GIRO, T } from "@/giros";
 import { AvisoDental } from "@/components/aviso-dental";
+import { EnlaceOsCore } from "@/components/enlace-oscore";
 
 const SALUD = GIRO.funciones.datosSensibles;
 
@@ -60,7 +61,7 @@ export default function Privacidad() {
         <div className="mt-8 space-y-8">
           <Seccion n={1} titulo="Quién es responsable de tus datos">
             <p>
-              <strong>{LEGAL.responsable}</strong>, quien opera la marca <strong>{LEGAL.marca}</strong> y la plataforma{" "}
+              <strong>{LEGAL.responsable}</strong>, quien opera la marca <strong><EnlaceOsCore /></strong> y la plataforma{" "}
               {GIRO.producto}, con domicilio en {LEGAL.domicilio}, es responsable del tratamiento de tus datos personales,
               de acuerdo con la Ley Federal de Protección de Datos Personales en Posesión de los Particulares.
             </p>
@@ -174,7 +175,7 @@ export default function Privacidad() {
         )}
 
         <p className="mt-12 border-t border-zinc-100 pt-6 text-xs text-zinc-400">
-          © {new Date().getFullYear()} {LEGAL.marca}
+          © {new Date().getFullYear()} Citto by <EnlaceOsCore />
         </p>
       </div>
     </div>

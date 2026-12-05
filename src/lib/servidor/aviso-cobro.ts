@@ -57,7 +57,7 @@ export async function avisarCobrosProximos(origen: string) {
 <p style="margin:0 0 12px;font-size:15px;color:#3f3f46;line-height:1.5">${texto}</p>
 <p style="margin:0 0 18px;font-size:15px;color:#3f3f46;line-height:1.5">Si cancelas, tu ${T.negocio} sigue recibiendo citas hasta el final del periodo ya pagado. El periodo ya iniciado no se reembolsa.</p>
 ${origen ? `<p style="margin:0 0 18px"><a href="${origen}/panel/suscripcion" style="background:#18181b;color:#fff;text-decoration:none;padding:12px 18px;border-radius:10px;font-weight:bold;font-size:14px">Ver mi suscripción</a></p>` : ""}
-<p style="margin:0;font-size:12px;color:#a1a1aa;line-height:1.5">Citto by ${LEGAL.marca} · ${LEGAL.telefono} · ${LEGAL.correo} · <a href="${TERMINOS_URL}" style="color:#a1a1aa">Términos y condiciones</a></p>
+<p style="margin:0;font-size:12px;color:#a1a1aa;line-height:1.5">Citto by <a href="${LEGAL.marcaUrl}" style="color:#a1a1aa">${LEGAL.marca}</a> · ${LEGAL.telefono} · ${LEGAL.correo} · <a href="${TERMINOS_URL}" style="color:#a1a1aa">Términos y condiciones</a></p>
 </td></tr></table></td></tr></table></body></html>`;
       if (await enviarCorreo(correo, `Aviso: tu suscripción de ${GIRO.producto} se cobra el ${fecha}`, html)) resultado.correos++;
     }

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { LEGAL } from "@/lib/legal";
 import { GIRO } from "@/giros";
+import { EnlaceOsCore } from "@/components/enlace-oscore";
 
 /**
  * Aviso de privacidad integral de Citto Dental.
@@ -33,7 +34,7 @@ export function AvisoDental({ contacto }: { contacto: ReactNode }) {
       <div className="mt-8 space-y-8">
         <Seccion n={1} titulo="Quién es responsable de tus datos">
           <p>
-            <strong>{LEGAL.responsable}</strong>, quien opera la marca <strong>{LEGAL.marca}</strong> y la plataforma{" "}
+            <strong>{LEGAL.responsable}</strong>, quien opera la marca <strong><EnlaceOsCore /></strong> y la plataforma{" "}
             {GIRO.producto}, con domicilio en {LEGAL.domicilio}, es responsable del tratamiento de los datos personales que
             se registran en {GIRO.producto}, de acuerdo con la Ley Federal de Protección de Datos Personales en Posesión de
             los Particulares.
@@ -125,7 +126,7 @@ export function AvisoDental({ contacto }: { contacto: ReactNode }) {
             <li>Conexiones cifradas y base de datos cifrada en reposo.</li>
             <li>Cada consultorio solo accede a sus propios pacientes (aislamiento por consultorio en la base de datos).</li>
             <li>Acceso con contraseña y verificación en dos pasos en las cuentas que administran la plataforma.</li>
-            <li>Acceso del personal de {LEGAL.marca} solo cuando es necesario para dar soporte o cumplir la ley.</li>
+            <li>Acceso del personal de <EnlaceOsCore /> solo cuando es necesario para dar soporte o cumplir la ley.</li>
           </ul>
           <p>
             Conservamos tus datos mientras el consultorio use {GIRO.producto} para llevar su agenda. Si pides la cancelación,
