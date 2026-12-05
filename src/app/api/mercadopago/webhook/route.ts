@@ -13,8 +13,13 @@ export async function POST(req: Request) {
   const id = String(cuerpo.data?.id ?? url.searchParams.get("data.id") ?? url.searchParams.get("id") ?? "");
   if (!id) return new Response("ok", { status: 200 });
 
+  // Si el secreto de webhook está configurado y la firma NO coincide, se ignora el aviso (posible sondeo o abuso).
+  // Si no hay secreto (firma === null), se procesa: el estado real siempre se vuelve a consultar a Mercado Pago.
   const firma = firmaValida(req, url.searchParams.get("data.id") ?? id);
-  if (firma === false) console.warn("[webhook] firma no coincide; se procesa consultando a Mercado Pago", { tipo, id });
+  if (firma === false) {
+    console.warn("[webhook] firma no coincide; se ignora el aviso", { tipo, id });
+    return new Response("ok", { status: 200 });
+  }
 
   try {
     if (tipo === "subscription_preapproval" || tipo === "preapproval") await sincronizarPreapproval(id);
