@@ -37,3 +37,11 @@ export function codigoAlta(prefijo: string) {
     .slice(0, 6) || "TALLER";
   return `${p}-${bloque()}-${bloque()}`;
 }
+
+/** Solo comprueba que quien llama es admin de la plataforma (sin exigir re-autenticación). Para diagnósticos de solo lectura. */
+export async function esAdminDeLaPeticion(req: Request): Promise<boolean> {
+  const usuario = await usuarioDeLaPeticion(req);
+  if (!usuario) return false;
+  const { data } = await supabaseAdmin().from("plataforma_admins").select("auth_user_id").eq("auth_user_id", usuario.id).maybeSingle();
+  return !!data;
+}

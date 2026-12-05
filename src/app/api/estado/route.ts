@@ -1,9 +1,14 @@
 import { supabaseAdmin } from "@/lib/servidor/supabase-admin";
+import { esAdminDeLaPeticion } from "@/lib/servidor/admin";
 
 export const dynamic = "force-dynamic";
 
-/** Diagnóstico de configuración: dice qué llaves hay y si funcionan, nunca su valor. */
-export async function GET() {
+/**
+ * Diagnóstico de configuración: dice qué llaves hay y si funcionan, nunca su valor.
+ * Solo para admins de la plataforma: expone qué integraciones están activas y hace llamadas de verificación.
+ */
+export async function GET(req: Request) {
+  if (!(await esAdminDeLaPeticion(req))) return Response.json({ error: "SIN_PERMISO" }, { status: 403 });
   const hay = (k: string) => Boolean(process.env[k]?.trim());
   const estado: Record<string, unknown> = {
     supabase_secret_key: hay("SUPABASE_SECRET_KEY"),
