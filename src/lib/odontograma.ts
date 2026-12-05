@@ -18,6 +18,8 @@ export type Condicion =
   | "implante"
   | "protesis";
 
+export type NuevoHallazgo = { diente: number; condicion: Condicion; caras: Cara[]; nota: string | null };
+
 export type Hallazgo = {
   id: string;
   diente: number;
@@ -115,4 +117,17 @@ export function resumenDiente(e: EstadoDiente | undefined) {
   const partes = [...porCond].map(([c, caras]) => `${CONDICION[c].nombre} (${caras.join(", ")})`);
   e.total.forEach((t) => partes.push(CONDICION[t].nombre));
   return partes.length ? partes.join(" · ") : "Sano";
+}
+
+export type TipoDiente = "central" | "lateral" | "canino" | "premolar" | "molar";
+
+/** Tipo de diente según su número FDI (en dientes temporales, 4 y 5 son molares). */
+export function tipoDiente(d: number): TipoDiente {
+  const pos = d % 10;
+  const temporal = cuadrante(d) >= 5;
+  if (pos === 1) return "central";
+  if (pos === 2) return "lateral";
+  if (pos === 3) return "canino";
+  if (temporal || pos >= 6) return "molar";
+  return "premolar";
 }

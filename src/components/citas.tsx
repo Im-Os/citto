@@ -12,6 +12,9 @@ import { mensajeError, supabase } from "@/lib/supabase";
 import type { CitaAgenda } from "@/lib/tipos";
 import { ResumenTestigos } from "@/components/testigos";
 import { esClinico } from "@/lib/clinico";
+import { Odontograma } from "@/components/odontograma";
+import { useOdontogramaPaciente } from "@/components/odontograma-datos";
+import { CONDICION } from "@/lib/odontograma";
 import { GIRO, T, duracionTexto, may, nombreProfesional } from "@/giros";
 
 export const SELECT_CITA = GIRO.funciones.profesionales
@@ -457,6 +460,9 @@ function ApoyoClinicoCita({ citaId, clienteId }: { citaId: string; clienteId: st
   const [notas, setNotas] = useState<{ id: string; texto: string }[]>([]);
   const [texto, setTexto] = useState("");
   const [guardando, setGuardando] = useState(false);
+  const [verOdonto, setVerOdonto] = useState(false);
+  const odonto = useOdontogramaPaciente({ tallerId: taller.id, clienteId, citaId, usuarioId: usuario.id });
+  const deEstaCita = odonto.hallazgos.filter((h) => h.cita_id === citaId);
 
   useEffect(() => {
     const sb = supabase();
@@ -494,6 +500,31 @@ function ApoyoClinicoCita({ citaId, clienteId }: { citaId: string; clienteId: st
           </p>
         </div>
       )}
+      <div className="rounded-2xl p-3 ring-1 ring-inset ring-line">
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <p className="text-xs font-medium uppercase tracking-wide text-muted">Odontograma de esta cita</p>
+          <button type="button" onClick={() => setVerOdonto(true)} className="text-sm font-medium text-brand hover:underline">
+            {deEstaCita.length ? "Ver y marcar" : "Marcar dientes"}
+          </button>
+        </div>
+        {deEstaCita.length ? (
+          <ul className="flex flex-wrap gap-1.5">
+            {deEstaCita.map((h) => (
+              <li key={h.id} className="inline-flex items-center gap-1.5 rounded-full bg-zinc-50 px-2.5 py-1 text-[13px] ring-1 ring-inset ring-line">
+                <span className="size-2 rounded-full" style={{ background: CONDICION[h.condicion].color }} />
+                <strong className="tabular-nums">{h.diente}</strong> {CONDICION[h.condicion].nombre}
+                {h.caras.length > 0 && <span className="text-muted">({h.caras.join(", ")})</span>}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-sm text-muted">Sin dientes marcados en esta cita.</p>
+        )}
+      </div>
+      <Modal abierto={verOdonto} onCerrar={() => setVerOdonto(false)} titulo="Odontograma" ancho="max-w-3xl">
+        <p className="-mt-1 mb-4 text-sm text-muted">Lo que marques aquí queda en el expediente del paciente, ligado a esta cita.</p>
+        <Odontograma hallazgos={odonto.hallazgos} resaltar={(h) => h.cita_id === citaId} {...odonto.acciones} />
+      </Modal>
       <div className="rounded-2xl p-3 ring-1 ring-inset ring-line">
         <div className="mb-2 flex items-center justify-between gap-2">
           <p className="text-xs font-medium uppercase tracking-wide text-muted">Nota clínica de esta cita</p>
