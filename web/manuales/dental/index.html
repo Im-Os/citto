@@ -55,6 +55,7 @@
       <li><a href="#equipo">Equipo y permisos</a></li>
       <li><a href="#configuracion">Configuración del consultorio</a></li>
       <li><a href="#avisos">Notificaciones y resumen del día</a></li>
+      <li><a href="#pacientes">Pacientes y odontograma</a></li>
       <li><a href="#privacidad">Datos de salud y privacidad</a></li>
       <li><a href="#suscripcion">Suscripción y pagos</a></li>
       <li><a href="#rutina">Rutina recomendada</a></li>
@@ -233,7 +234,7 @@
         <li><strong>Tratamiento.</strong> Lo busca o lo elige por categoría. Ve cuánto dura cada uno.</li>
         <li><strong>Profesional.</strong> Elige al doctor o la doctora, o <strong>Sin preferencia</strong>. Solo aparecen los que atienden ese tratamiento.</li>
         <li><strong>Día y hora.</strong> Solo aparecen los horarios en los que el profesional (y un sillón) están libres durante todo el tratamiento.</li>
-        <li><strong>Sus datos.</strong> Nombre del paciente, teléfono / WhatsApp (10 dígitos), correo (opcional), si es su <strong>primera visita</strong> y el motivo de la consulta (opcional). Antes de enviar, marca la casilla de <strong>autorización para datos de salud</strong> (Tema 18).</li>
+        <li><strong>Sus datos.</strong> Nombre del paciente, teléfono / WhatsApp (10 dígitos), correo (opcional), si es su <strong>primera visita</strong> y el motivo de la consulta (opcional). Antes de enviar, marca la casilla de <strong>autorización para datos de salud</strong> (Tema 19).</li>
       </ol>
       <p>Al terminar, el paciente ve la página de su cita. Ahí puede ver si está <strong>Solicitada</strong> o <strong>Confirmada</strong>, agregarla a su calendario, y <strong>cambiar horario</strong> o <strong>cancelar</strong> sin llamarte.</p>
       <div class="nota alerta">Para evitar citas falsas, un mismo paciente puede tener como máximo <strong>3 citas activas</strong> en tu consultorio. Si necesita más (por ejemplo, un plan de tratamiento), agéndalas tú desde <span class="btn-app">+ Nueva cita</span>.</div>
@@ -315,7 +316,7 @@
     <section class="tema" id="equipo">
       <div class="num">Tema 15</div>
       <h2>Equipo y permisos</h2>
-      <p class="intro">Agrega a recepción y a los profesionales que quieran ver la agenda. No hay costo extra por persona.</p>
+      <p class="intro">Agrega a recepción y a los profesionales que quieran ver la agenda. No hay costo extra por persona. <strong>Recepción</strong> ve la agenda pero no el expediente de apoyo de los pacientes; <strong>Dueño</strong> y <strong>Profesional</strong> sí.</p>
       <h3>Opción 1 · Invitar con código (la más fácil)</h3>
       <ol class="pasos">
         <li>En <span class="btn-app">Equipo</span>, elige el rol (Dueño, Recepción o Profesional) y toca <span class="btn-app">Crear código</span>.</li>
@@ -359,21 +360,42 @@
       <div class="nota">Actívalas en cada celular o computadora donde quieras recibirlas.</div>
     </section>
 
-    <section class="tema" id="privacidad">
+    <section class="tema" id="pacientes">
       <div class="num">Tema 18</div>
+      <h2>Pacientes y odontograma</h2>
+      <p class="intro">En <span class="btn-app">Pacientes</span> cada paciente tiene un <strong>expediente de apoyo</strong>: alertas, próxima limpieza, odontograma, plan de tratamiento, notas clínicas y sus citas. Solo lo ven el <strong>dueño</strong> y los <strong>profesionales</strong>; recepción no tiene acceso.</p>
+      <h3>Odontograma</h3>
+      <ol class="pasos">
+        <li>Abre al paciente y elige <strong>Permanente</strong> o <strong>Temporal (niños)</strong>. Los dientes usan la numeración FDI (11 a 48; 51 a 85 en niños).</li>
+        <li>Toca un diente, elige el hallazgo (caries, obturación, sellador, fractura, endodoncia, corona, prótesis, implante, extracción indicada o ausente) y, si aplica, las caras: O, M, D, V y L.</li>
+        <li>Toca <span class="btn-app">Registrar</span>. Cada registro queda fechado en el <strong>historial del diente</strong>. Para corregir, usa <em>Sano / corregir</em>; un registro propio se puede borrar solo el mismo día.</li>
+      </ol>
+      <h3>Plan de tratamiento, notas y alertas</h3>
+      <ul>
+        <li><strong>Plan de tratamiento:</strong> agrega cada tratamiento con su diente y costo; cámbialo de <em>Planeado</em> a <em>En proceso</em> y <em>Hecho</em>. Arriba ves el avance y cuánto falta por cobrar.</li>
+        <li><strong>Notas clínicas:</strong> escribe qué se hizo en cada cita. También puedes escribirla desde la cita en la agenda.</li>
+        <li><strong>Alertas:</strong> alergias, medicamentos o condiciones. Aparecen en rojo cada vez que abres una cita de ese paciente.</li>
+      </ul>
+      <h3>Limpiezas</h3>
+      <p>Marca la <strong>próxima limpieza</strong> (el botón <em>En 6 meses</em> la calcula). Dos semanas antes, el paciente aparece en <strong>Limpiezas por agendar</strong> con un botón para invitarlo por WhatsApp con el enlace de tu página de citas.</p>
+      <div class="nota alerta">El expediente de apoyo <strong>no sustituye el expediente clínico</strong> que exige la NOM-004-SSA3-2012 (historia clínica completa, firmas y conservación). Sigue llevándolo como lo haces hoy.</div>
+    </section>
+
+    <section class="tema" id="privacidad">
+      <div class="num">Tema 19</div>
       <h2>Datos de salud y privacidad</h2>
       <p class="intro">El tratamiento y el motivo de consulta son <strong>datos de salud</strong>. La ley mexicana (LFPDPPP) pide autorización expresa del paciente para tratarlos, y Citto Dental ya lo resuelve por ti.</p>
       <ul>
         <li>Antes de agendar, el paciente <strong>marca una casilla</strong> en la que autoriza el uso de sus datos de salud solo para su cita. Sin esa casilla no puede enviar la cita. Queda guardada la fecha y hora en que la aceptó.</li>
         <li>Si agenda por un <strong>menor de edad</strong>, declara ser su madre, padre o tutor.</li>
         <li>Solo el <strong>equipo de tu consultorio</strong> ve a tus pacientes. Ningún otro consultorio puede verlos.</li>
-        <li>Citto Dental <strong>no es un expediente clínico</strong>. Pide solo lo necesario para la cita; no anotes diagnósticos, alergias ni historial médico en las notas.</li>
+        <li>Citto Dental <strong>no sustituye el expediente clínico</strong>. En la cita pide solo lo necesario; los datos clínicos van en el expediente de apoyo de <a href="#pacientes">Pacientes</a>, que solo ve el personal clínico.</li>
       </ul>
       <div class="nota">Si un paciente pide ver, corregir o borrar sus datos, o retirar su autorización, pídele que escriba a <a href="mailto:contacto@oscore.com.mx">contacto@oscore.com.mx</a>. Puedes ver el <a href="https://citto-dental.vercel.app/privacidad">aviso de privacidad completo</a>.</div>
     </section>
 
     <section class="tema" id="suscripcion">
-      <div class="num">Tema 19</div>
+      <div class="num">Tema 20</div>
       <h2>Suscripción y pagos</h2>
       <p class="intro">Pruebas 15 días gratis. Después, el plan Plus mantiene tu página recibiendo citas.</p>
       <div class="tabla"><table>
@@ -401,7 +423,7 @@
     </section>
 
     <section class="tema" id="rutina">
-      <div class="num">Tema 20</div>
+      <div class="num">Tema 21</div>
       <h2>Rutina recomendada</h2>
       <p class="intro">Diez minutos al día y tu agenda siempre está al corriente.</p>
       <div class="tabla"><table>
@@ -415,7 +437,7 @@
     </section>
 
     <section class="tema" id="preguntas">
-      <div class="num">Tema 21</div>
+      <div class="num">Tema 22</div>
       <h2>Preguntas frecuentes</h2>
       <details><summary>Un paciente dice que no ve horarios disponibles</summary>
         <p>Revisa en este orden:</p>
@@ -447,7 +469,7 @@
     </section>
 
     <section class="tema" id="ayuda">
-      <div class="num">Tema 22</div>
+      <div class="num">Tema 23</div>
       <h2>Ayuda</h2>
       <p class="intro">¿Algo no funciona o no está en este manual? Escríbenos y cuéntanos qué intentabas hacer; si puedes, manda una captura de pantalla.</p>
       <ul>

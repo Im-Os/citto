@@ -15,7 +15,7 @@ export const LEGAL = {
   telefono: "443 379 7305",
   /** Correo de OsCore para derechos ARCO y contacto. */
   correo: "contacto@oscore.com.mx",
-  actualizado: "3 de diciembre de 2026",
+  actualizado: "4 de diciembre de 2026",
 };
 
 /**
@@ -25,8 +25,8 @@ export const LEGAL = {
  * PENDIENTE: RFC (en trámite).
  */
 export const TERMINOS = {
-  version: "2026-12-03",
-  actualizado: "3 de diciembre de 2026",
+  version: "2026-12-04",
+  actualizado: "4 de diciembre de 2026",
   /** Persona que presta el servicio y cobra la suscripción. */
   proveedor: LEGAL.responsable,
   /** Quien recibe los cobros en su cuenta de Mercado Pago, por cuenta del proveedor. */

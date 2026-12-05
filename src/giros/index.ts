@@ -76,6 +76,8 @@ export type Giro = {
     cupoPorBloque: boolean;
     /** Los datos son de salud (datos sensibles, LFPDPPP): pide consentimiento expreso. */
     datosSensibles: boolean;
+    /** Expediente de apoyo: odontograma, plan de tratamiento, notas clínicas, alertas y limpiezas (solo personal clínico). */
+    apoyoClinico: boolean;
   };
 };
 
@@ -129,6 +131,7 @@ export const GIROS: Record<GiroId, Giro> = {
       tipoServicio: true,
       cupoPorBloque: true,
       datosSensibles: false,
+      apoyoClinico: false,
     },
   },
   dental: {
@@ -172,6 +175,7 @@ export const GIROS: Record<GiroId, Giro> = {
       tipoServicio: false,
       cupoPorBloque: false,
       datosSensibles: true,
+      apoyoClinico: true,
     },
   },
 };

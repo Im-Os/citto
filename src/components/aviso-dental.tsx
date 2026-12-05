@@ -41,8 +41,11 @@ export function AvisoDental({ contacto }: { contacto: ReactNode }) {
           </p>
           <p>
             El <strong>consultorio dental</strong> en el que agendas recibe tus datos para atenderte. Tu{" "}
-            <strong>expediente clínico</strong> (historia clínica, diagnósticos, radiografías, tratamientos realizados) no se
-            lleva en {GIRO.producto}: lo maneja el consultorio por su cuenta y bajo su propio aviso de privacidad.
+            <strong>expediente clínico</strong> oficial lo lleva el consultorio por su cuenta y bajo su propio aviso de
+            privacidad. Si el consultorio usa las <strong>herramientas de apoyo clínico</strong> de {GIRO.producto}{" "}
+            (odontograma, plan de tratamiento, notas clínicas y alertas), esos datos los registra y decide el consultorio, que es
+            responsable de ellos; {LEGAL.responsable} solo los guarda por cuenta del consultorio (como encargado) para darle el
+            servicio, y únicamente los ve su personal clínico.
           </p>
         </Seccion>
 
@@ -59,8 +62,13 @@ export function AvisoDental({ contacto }: { contacto: ReactNode }) {
             <strong>motivo de consulta</strong> que escribas, porque pueden revelar información sobre tu salud bucal.
           </p>
           <p>
-            <strong>Lo que no pedimos:</strong> diagnósticos, radiografías, alergias, medicamentos, padecimientos, historia
-            clínica ni datos de pago. Te pedimos que en el motivo de consulta escribas solo lo necesario para preparar tu cita
+            <strong>Si el consultorio usa el apoyo clínico:</strong> el personal clínico puede registrar el estado de tus dientes
+            (odontograma), tu plan de tratamiento y su costo, notas de cada cita, alertas (por ejemplo, alergias o medicamentos)
+            y la fecha de tu próxima limpieza. Recepción no tiene acceso a estos datos.
+          </p>
+          <p>
+            <strong>Lo que no te pedimos al agendar:</strong> diagnósticos, radiografías, alergias, medicamentos, padecimientos,
+            historia clínica ni datos de pago. Te pedimos que en el motivo de consulta escribas solo lo necesario para preparar tu cita
             (por ejemplo, &ldquo;dolor en una muela&rdquo; o &ldquo;limpieza&rdquo;). Tampoco recabamos otros datos sensibles como religión,
             origen étnico o preferencias sexuales.
           </p>
@@ -95,6 +103,7 @@ export function AvisoDental({ contacto }: { contacto: ReactNode }) {
             <li>Avisarte sobre tu cita por WhatsApp, teléfono o correo.</li>
             <li>Que el consultorio prepare tu atención y asigne al profesional adecuado.</li>
             <li>Llevar la agenda e historial de citas del consultorio.</li>
+            <li>Si el consultorio lo usa: llevar el odontograma, plan de tratamiento, notas y alertas como apoyo a tu atención, y recordarte tu próxima limpieza.</li>
             <li>Para consultorios: dar acceso a la plataforma, cobrar la suscripción y dar soporte.</li>
             <li>Proteger la plataforma contra abusos (por ejemplo, citas falsas).</li>
           </ul>
