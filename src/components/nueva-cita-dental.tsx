@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, Check, DoorOpen } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Check, DoorOpen } from "lucide-react";
 import { usePanel } from "@/components/panel-contexto";
 import { Area, Aviso, Boton, Campo, Entrada, Interruptor, Selector, Tarjeta, cx, useAvisos } from "@/components/ui";
 import { aInstante, fechaLarga, hora, hora24, hoyClave, relativoDia, sumarDias } from "@/lib/fechas";
@@ -11,10 +11,14 @@ import { mensajeError, supabase } from "@/lib/supabase";
 import { avisarCliente } from "@/lib/avisos";
 import { duracionTexto, nombreProfesional } from "@/giros";
 import type { Categoria, Profesional, Servicio, Slot } from "@/lib/tipos";
+import { Odontograma } from "@/components/odontograma";
+import { useOdontogramaBorrador, useOdontogramaPaciente } from "@/components/odontograma-datos";
+import { esClinico } from "@/lib/clinico";
 
 /** Cita capturada por el consultorio (teléfono, mostrador o paciente que llega sin cita). */
 export function NuevaCitaDental() {
-  const { taller } = usePanel();
+  const { taller, rol, usuario } = usePanel();
+  const clinico = esClinico(rol);
   const tz = taller.zona_horaria;
   const router = useRouter();
   const avisar = useAvisos();
@@ -36,6 +40,8 @@ export function NuevaCitaDental() {
   const [nombre, setNombre] = useState("");
   const [email, setEmail] = useState("");
   const [registrado, setRegistrado] = useState(false);
+  const [clienteId, setClienteId] = useState<string | null>(null);
+  const [alertas, setAlertas] = useState<string | null>(null);
   const [primeraVez, setPrimeraVez] = useState(false);
   const [notas, setNotas] = useState("");
   const [guardando, setGuardando] = useState(false);
@@ -84,7 +90,10 @@ export function NuevaCitaDental() {
   // Busca al paciente por teléfono para no capturar dos veces.
   useEffect(() => {
     const tel = telefono.replace(/\D/g, "");
-    if (tel.length !== 10) return setRegistrado(false);
+    if (tel.length !== 10) {
+      setClienteId(null);
+      return setRegistrado(false);
+    }
     supabase()
       .from("clientes")
       .select("id,nombre,email")
@@ -93,12 +102,26 @@ export function NuevaCitaDental() {
       .maybeSingle()
       .then(({ data }) => {
         setRegistrado(!!data);
+        setClienteId((data?.id as string | undefined) ?? null);
         if (data) {
           setNombre((n) => n || (data.nombre as string));
           setEmail((e) => e || (data.email as string | null) || "");
         } else setPrimeraVez(true);
       });
   }, [telefono, taller.id]);
+
+  // Odontograma de la cita (solo personal clínico): lo que ya tiene el paciente + lo que se marque ahora.
+  const previo = useOdontogramaPaciente({ tallerId: taller.id, clienteId: clinico ? clienteId : null, usuarioId: usuario.id });
+  const odonto = useOdontogramaBorrador(previo.hallazgos, usuario.id);
+  useEffect(() => {
+    if (!clinico || !clienteId) return setAlertas(null);
+    supabase()
+      .from("pacientes_clinico")
+      .select("alertas")
+      .eq("cliente_id", clienteId)
+      .maybeSingle()
+      .then(({ data }) => setAlertas(data?.alertas ?? null));
+  }, [clinico, clienteId]);
 
   const porCategoria = useMemo(
     () =>
@@ -134,15 +157,15 @@ export function NuevaCitaDental() {
       setGuardando(false);
       return setError(mensajeError(error));
     }
-    if (ahora) await sb.rpc("registrar_llegada", { p_cita_id: data as string });
-    else
-      sb.from("citas")
-        .select("token_cliente")
-        .eq("id", data as string)
-        .maybeSingle()
-        .then(({ data: t }) => avisarCliente(t?.token_cliente));
+    const citaId = data as string;
+    const { data: creada } = await sb.from("citas").select("token_cliente,cliente_id").eq("id", citaId).maybeSingle();
+    if (ahora) await sb.rpc("registrar_llegada", { p_cita_id: citaId });
+    else avisarCliente(creada?.token_cliente);
+    // Las marcas del odontograma se guardan en el expediente del paciente, ligadas a esta cita.
+    const errorOdonto = clinico && creada?.cliente_id ? await odonto.guardar(taller.id, creada.cliente_id as string, citaId) : null;
     setGuardando(false);
-    avisar(ahora ? "Llegada registrada" : "Cita agendada");
+    if (errorOdonto) avisar(`La cita se guardó, pero no el odontograma: ${errorOdonto}`, "error");
+    else avisar(ahora ? "Llegada registrada" : "Cita agendada");
     router.push("/panel");
   }
 
@@ -284,6 +307,31 @@ export function NuevaCitaDental() {
             <Area value={notas} onChange={(e) => setNotas(e.target.value)} placeholder="Molestia, tratamiento en curso, indicaciones…" />
           </Campo>
         </Tarjeta>
+
+        {clinico && (
+          <Tarjeta className="space-y-4 p-5">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="font-semibold">Odontograma</h2>
+              <p className="text-xs text-muted">
+                {odonto.borradores.length
+                  ? `${odonto.borradores.length} ${odonto.borradores.length === 1 ? "marca nueva" : "marcas nuevas"} · se guardan al ${ahora ? "registrar" : "agendar"}`
+                  : "Opcional · se guarda en el expediente del paciente"}
+              </p>
+            </div>
+            {alertas && (
+              <div className="flex gap-2 rounded-2xl bg-rose-50 p-3 text-sm text-rose-800 ring-1 ring-inset ring-rose-200">
+                <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+                <p>
+                  <strong>Alerta:</strong> {alertas}
+                </p>
+              </div>
+            )}
+            {registrado && previo.hallazgos.length > 0 && (
+              <p className="text-sm text-muted">Ya ves lo que el paciente tiene marcado de visitas anteriores; agrega lo nuevo.</p>
+            )}
+            <Odontograma hallazgos={odonto.hallazgos} resaltar={(h) => h.id.startsWith("borrador-")} {...odonto.acciones} />
+          </Tarjeta>
+        )}
 
         {error && <Aviso tono="error">{error}</Aviso>}
         <div className="flex justify-end gap-2">

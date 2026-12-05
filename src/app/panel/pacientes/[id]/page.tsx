@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { AlertTriangle, ArrowLeft, CalendarDays, ClipboardList, MessageCircle, NotebookPen, Plus, Sparkles, Trash2 } from "lucide-react";
 import { usePanel } from "@/components/panel-contexto";
 import { Odontograma } from "@/components/odontograma";
+import { useOdontogramaPaciente } from "@/components/odontograma-datos";
 import { Area, Aviso, Boton, Campo, Cargando, Entrada, Selector, Tarjeta, cx, useAvisos } from "@/components/ui";
 import { nombreProfesional } from "@/giros";
 import {
@@ -19,7 +20,6 @@ import {
 } from "@/lib/clinico";
 import { ESTADO_CITA } from "@/lib/estados";
 import { diaClave, enlaceWhatsApp, fechaCorta, hoyClave, hora, telefonoBonito } from "@/lib/fechas";
-import type { Hallazgo } from "@/lib/odontograma";
 import { mensajeError, supabase } from "@/lib/supabase";
 import type { EstadoCita } from "@/lib/tipos";
 
@@ -41,18 +41,17 @@ export default function ExpedientePaciente() {
   const avisar = useAvisos();
   const [paciente, setPaciente] = useState<Paciente | null | undefined>(undefined);
   const [ficha, setFicha] = useState<FichaClinica | null>(null);
-  const [hallazgos, setHallazgos] = useState<Hallazgo[]>([]);
   const [plan, setPlan] = useState<Tratamiento[]>([]);
   const [notas, setNotas] = useState<NotaClinica[]>([]);
   const [citas, setCitas] = useState<CitaPaciente[]>([]);
   const permitido = esClinico(rol);
+  const odonto = useOdontogramaPaciente({ tallerId: taller.id, clienteId: permitido ? id : null, usuarioId: usuario.id });
 
   const cargar = useCallback(async () => {
     const sb = supabase();
-    const [p, f, o, t, n, c] = await Promise.all([
+    const [p, f, t, n, c] = await Promise.all([
       sb.from("clientes").select("id,nombre,telefono,email").eq("id", id).eq("taller_id", taller.id).maybeSingle(),
       sb.from("pacientes_clinico").select("cliente_id,alertas,proxima_limpieza").eq("cliente_id", id).maybeSingle(),
-      sb.from("odontograma").select("id,diente,condicion,caras,nota,cita_id,creado_por,creado_en").eq("cliente_id", id).order("creado_en"),
       sb.from("tratamientos_plan").select("id,diente,tratamiento,estado,costo,nota,orden,creado_en,hecho_en").eq("cliente_id", id).order("orden").order("creado_en"),
       sb.from("notas_clinicas").select("id,cita_id,texto,autor,autor_nombre,creado_en").eq("cliente_id", id).order("creado_en", { ascending: false }),
       sb
@@ -64,7 +63,6 @@ export default function ExpedientePaciente() {
     ]);
     setPaciente((p.data as Paciente | null) ?? null);
     setFicha((f.data as FichaClinica | null) ?? null);
-    setHallazgos((o.data ?? []) as Hallazgo[]);
     setPlan((t.data ?? []) as Tratamiento[]);
     setNotas((n.data ?? []) as NotaClinica[]);
     setCitas((c.data ?? []) as unknown as CitaPaciente[]);
@@ -146,7 +144,7 @@ export default function ExpedientePaciente() {
         <h2 className="mb-3 flex items-center gap-2 font-semibold">
           <span className="text-lg">🦷</span> Odontograma
         </h2>
-        <Odontograma tallerId={taller.id} clienteId={paciente.id} hallazgos={hallazgos} usuarioId={usuario.id} onCambio={cargar} />
+        <Odontograma hallazgos={odonto.hallazgos} {...odonto.acciones} />
       </Tarjeta>
 
       <PlanTratamiento tallerId={taller.id} clienteId={paciente.id} plan={plan} onCambio={cargar} />
