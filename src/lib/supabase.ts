@@ -51,6 +51,8 @@ const MENSAJES: Record<string, string> = {
   LIMITE_CITAS_CLIENTE: `Ya tienes 3 citas activas en este ${T.negocio}. Cancela una o llama al ${T.negocio} para agendar otra.`,
   LIMITE_CITAS_TALLER: `El ${T.negocio} recibió muchas solicitudes en poco tiempo. Intenta en unos minutos o llama al ${T.negocio}.`,
   CONSENTIMIENTO_REQUERIDO: "Para agendar necesitamos tu autorización para tratar tus datos de salud.",
+  PACIENTE_INVALIDO: "Ese paciente no pertenece al consultorio.",
+  CITA_INVALIDA: "Esa cita no es de este paciente.",
   PROFESIONAL_INVALIDO: "Ese profesional no pertenece al consultorio.",
   PROFESIONAL_OCUPADO: "Ese profesional ya tiene una cita en ese horario.",
   estancias_bahia_unica: "Esa bahía ya está ocupada.",
@@ -64,6 +66,7 @@ export function mensajeError(e: unknown): string {
   const texto =
     typeof e === "object" && e !== null && "message" in e ? String((e as { message: unknown }).message) : String(e);
   for (const [clave, msg] of Object.entries(MENSAJES)) if (texto.includes(clave)) return msg;
+  if (texto.includes("row-level security")) return MENSAJES.SIN_PERMISO;
   if (texto.includes("Password should") || texto.includes("weak_password") || texto.includes("Password is known"))
     return "La contraseña no es segura: usa al menos 10 caracteres con mayúscula, minúscula, número y símbolo.";
   if (texto.includes("rate limit")) return "Demasiados intentos. Espera un momento.";

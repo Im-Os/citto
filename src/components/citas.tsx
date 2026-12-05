@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Ban, Car, Check, CheckCircle2, DoorOpen, MessageCircle, Phone, Send, Sparkles, Stethoscope, UserRound, UserX, Warehouse, Globe, Store } from "lucide-react";
+import { AlertTriangle, Ban, ClipboardPlus, Car, Check, CheckCircle2, DoorOpen, MessageCircle, Phone, Send, Sparkles, Stethoscope, UserRound, UserX, Warehouse, Globe, Store } from "lucide-react";
 import { avisarCliente, whatsappConfirmacion } from "@/lib/avisos";
 import { Aviso, Boton, Campo, Entrada, Insignia, Modal, cx, useAvisos } from "@/components/ui";
 import { usePanel } from "@/components/panel-contexto";
@@ -10,6 +11,7 @@ import { diaClave, enlaceWhatsApp, fechaLarga, hora, hoyClave, sumarDias, telefo
 import { mensajeError, supabase } from "@/lib/supabase";
 import type { CitaAgenda } from "@/lib/tipos";
 import { ResumenTestigos } from "@/components/testigos";
+import { esClinico } from "@/lib/clinico";
 import { GIRO, T, duracionTexto, may, nombreProfesional } from "@/giros";
 
 export const SELECT_CITA = GIRO.funciones.profesionales
@@ -69,7 +71,7 @@ export function TarjetaCita({ cita, onAbrir, compacta }: { cita: CitaAgenda; onA
 }
 
 export function DetalleCita({ cita, onCerrar, onCambio }: { cita: CitaAgenda | null; onCerrar: () => void; onCambio: () => void }) {
-  const { taller } = usePanel();
+  const { taller, rol } = usePanel();
   const avisar = useAvisos();
   const [ocupado, setOcupado] = useState<string | null>(null);
   const [recibir, setRecibir] = useState(false);
@@ -203,6 +205,8 @@ export function DetalleCita({ cita, onCerrar, onCambio }: { cita: CitaAgenda | n
               </div>
             </div>
           )}
+
+          {esClinico(rol) && cita.cliente?.id && <ApoyoClinicoCita citaId={cita.id} clienteId={cita.cliente.id} />}
 
           <div className="rounded-2xl bg-zinc-50 p-4">
             <p className="text-xs font-medium uppercase tracking-wide text-muted">Servicio</p>
@@ -442,5 +446,80 @@ function AudioCita({ ruta }: { ruta: string }) {
         <p className="text-sm text-muted">{falla ? "No se pudo cargar el audio." : "Cargando audio…"}</p>
       )}
     </>
+  );
+}
+
+/** Consultorios: alertas del paciente, acceso a su expediente de apoyo y nota clínica rápida de esta cita (solo personal clínico). */
+function ApoyoClinicoCita({ citaId, clienteId }: { citaId: string; clienteId: string }) {
+  const { taller, usuario } = usePanel();
+  const avisar = useAvisos();
+  const [alertas, setAlertas] = useState<string | null>(null);
+  const [notas, setNotas] = useState<{ id: string; texto: string }[]>([]);
+  const [texto, setTexto] = useState("");
+  const [guardando, setGuardando] = useState(false);
+
+  useEffect(() => {
+    const sb = supabase();
+    sb.from("pacientes_clinico").select("alertas").eq("cliente_id", clienteId).maybeSingle().then(({ data }) => setAlertas(data?.alertas ?? null));
+    sb.from("notas_clinicas").select("id,texto").eq("cita_id", citaId).order("creado_en").then(({ data }) => setNotas(data ?? []));
+  }, [citaId, clienteId]);
+
+  async function guardar() {
+    setGuardando(true);
+    const { data, error } = await supabase()
+      .from("notas_clinicas")
+      .insert({
+        taller_id: taller.id,
+        cliente_id: clienteId,
+        cita_id: citaId,
+        texto: texto.trim(),
+        autor_nombre: (usuario.user_metadata?.nombre as string | undefined) || usuario.email || null,
+      })
+      .select("id,texto")
+      .single();
+    setGuardando(false);
+    if (error) return avisar(mensajeError(error), "error");
+    setNotas((n) => [...n, data]);
+    setTexto("");
+    avisar("Nota clínica guardada");
+  }
+
+  return (
+    <div className="space-y-3">
+      {alertas && (
+        <div className="flex gap-2 rounded-2xl bg-rose-50 p-3 text-sm text-rose-800 ring-1 ring-inset ring-rose-200">
+          <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+          <p>
+            <strong>Alerta:</strong> {alertas}
+          </p>
+        </div>
+      )}
+      <div className="rounded-2xl p-3 ring-1 ring-inset ring-line">
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <p className="text-xs font-medium uppercase tracking-wide text-muted">Nota clínica de esta cita</p>
+          <Link href={`/panel/pacientes/${clienteId}`} className="inline-flex items-center gap-1 text-sm font-medium text-brand hover:underline">
+            <ClipboardPlus className="size-4" /> Expediente y odontograma
+          </Link>
+        </div>
+        {notas.map((n) => (
+          <p key={n.id} className="mb-2 whitespace-pre-wrap rounded-lg bg-zinc-50 px-3 py-2 text-sm">
+            {n.texto}
+          </p>
+        ))}
+        <textarea
+          value={texto}
+          onChange={(e) => setTexto(e.target.value)}
+          maxLength={2000}
+          rows={2}
+          placeholder="Qué se hizo, indicaciones, siguiente paso…"
+          className="w-full rounded-xl bg-white px-3 py-2 text-[15px] ring-1 ring-inset ring-line outline-none focus:ring-2 focus:ring-brand"
+        />
+        <div className="mt-2 flex justify-end">
+          <Boton tam="sm" onClick={guardar} cargando={guardando} disabled={!texto.trim()}>
+            Guardar nota
+          </Boton>
+        </div>
+      </div>
+    </div>
   );
 }

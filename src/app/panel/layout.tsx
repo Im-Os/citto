@@ -20,6 +20,7 @@ import {
   ShieldCheck,
   BookOpen,
   Stethoscope,
+  ClipboardPlus,
 } from "lucide-react";
 import { GIRO, T } from "@/giros";
 import { ProveedorPanel, usePanel } from "@/components/panel-contexto";
@@ -30,9 +31,10 @@ import { supabase } from "@/lib/supabase";
 import { MANUAL_URL } from "@/lib/legal";
 import { CentroAvisos } from "@/components/centro-avisos";
 import { SelectorTema } from "@/components/tema";
+import { esClinico } from "@/lib/clinico";
 
 // Cada giro muestra solo lo que usa: bahías en talleres, profesionales en consultorios.
-type ItemNav = { href: string; etiqueta: string; icono: typeof CalendarDays; soloDueno?: boolean };
+type ItemNav = { href: string; etiqueta: string; icono: typeof CalendarDays; soloDueno?: boolean; soloClinico?: boolean };
 const LUGARES: ItemNav = GIRO.funciones.bahias
   ? { href: "/panel/bahias", etiqueta: "Bahías", icono: Warehouse }
   : { href: "/panel/profesionales", etiqueta: "Profesionales", icono: Stethoscope };
@@ -40,6 +42,7 @@ const LUGARES: ItemNav = GIRO.funciones.bahias
 const NAV: ItemNav[] = [
   { href: "/panel", etiqueta: "Agenda", icono: CalendarDays },
   LUGARES,
+  ...(GIRO.funciones.apoyoClinico ? [{ href: "/panel/pacientes", etiqueta: "Pacientes", icono: ClipboardPlus, soloClinico: true }] : []),
   { href: "/panel/servicios", etiqueta: "Servicios", icono: Wrench, soloDueno: true },
   { href: "/panel/equipo", etiqueta: "Equipo", icono: Users },
   { href: "/panel/configuracion", etiqueta: "Configuración", icono: Settings2 },
@@ -105,7 +108,7 @@ function Marco({ children }: { children: ReactNode }) {
 }
 
 function Lateral({ alNavegar }: { alNavegar?: () => void }) {
-  const { taller, talleres, cambiarTaller, esDueno, usuario } = usePanel();
+  const { taller, talleres, cambiarTaller, esDueno, usuario, rol } = usePanel();
   const ruta = usePathname();
   const [selector, setSelector] = useState(false);
   const nombre = (usuario.user_metadata?.nombre as string) || usuario.email;
@@ -169,7 +172,7 @@ function Lateral({ alNavegar }: { alNavegar?: () => void }) {
       </div>
 
       <nav className="mt-4 flex-1 space-y-0.5 px-3">
-        {NAV.filter((n) => !n.soloDueno || esDueno).map(({ href, etiqueta, icono: Icono }) => {
+        {NAV.filter((n) => (!n.soloDueno || esDueno) && (!n.soloClinico || esClinico(rol))).map(({ href, etiqueta, icono: Icono }) => {
           const activo = href === "/panel" ? ruta === "/panel" || ruta.startsWith("/panel/citas") : ruta.startsWith(href);
           return (
             <Link
